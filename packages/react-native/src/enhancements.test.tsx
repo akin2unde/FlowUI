@@ -147,3 +147,20 @@ it("forwards password and textarea refs to their native text inputs", async () =
   expect(fields[0].maxLength).toBe(12);
   expect(fields[1].maxLength).toBe(50);
 });
+
+it("reports textarea text through both change callbacks", async () => {
+  const onValueChange = vi.fn();
+  const onChangeText = vi.fn();
+  const host = await render(
+    <TextArea onValueChange={onValueChange} onChangeText={onChangeText} />,
+  );
+
+  const input = host.querySelector("input")!;
+  await act(async () => {
+    input.value = "Updated description";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith("Updated description");
+  expect(onChangeText).toHaveBeenCalledExactlyOnceWith("Updated description");
+});

@@ -40,6 +40,7 @@ import { Icon } from "./primitives";
 
 export interface DateTimeProps extends CoreDateTimeProps {
   onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 
 const dateKey = (date: Date) =>
@@ -65,6 +66,7 @@ export function DateTime({
   disabled,
   showDayBoundaryButtons = true,
   onChange,
+  onValueChange,
   ...props
 }: DateTimeProps) {
   const flow = useFlowProps("fui-date-time", props);
@@ -81,13 +83,17 @@ export function DateTime({
   const [month, setMonth] = useState(
     new Date(parsed.getFullYear(), parsed.getMonth(), 1),
   );
+  const emitValue = (next: string) => {
+    onChange?.(next);
+    onValueChange?.(next);
+  };
   const dateDisabled = (key: string) =>
     Boolean(
       (min && key < min.split("T")[0]) || (max && key > max.split("T")[0]),
     );
   const selectDate = (key: string) => {
     if (dateDisabled(key)) return;
-    onChange?.(mode === "date" ? key : `${key}T${selectedTime}`);
+    emitValue(mode === "date" ? key : `${key}T${selectedTime}`);
     setOpen(null);
   };
   const timeValue = (time: string) =>
@@ -96,7 +102,7 @@ export function DateTime({
     (!min || next >= min) && (!max || next <= max);
   const updateTime = (time: string) => {
     const next = timeValue(time);
-    if (withinLimits(next)) onChange?.(next);
+    if (withinLimits(next)) emitValue(next);
   };
   const footer = (
     <div className="fui-date-time-actions fui-picker-footer">
@@ -322,6 +328,7 @@ export function DateTime({
 
 export interface AutocompleteProps extends CoreAutocompleteProps {
   onChange?: (option: DropdownModel) => void;
+  onValueChange?: (value: DropdownModel["value"]) => void;
 }
 
 export function Autocomplete({
@@ -331,6 +338,7 @@ export function Autocomplete({
   minCharacters = 1,
   disabled,
   onChange,
+  onValueChange,
   ...props
 }: AutocompleteProps) {
   const selected = options.find((option) => option.value === value);
@@ -394,6 +402,7 @@ export function Autocomplete({
                   setQuery(String(option.display));
                   setOpen(false);
                   onChange?.(option);
+                  onValueChange?.(option.value);
                 }}
               >
                 {option.display}
@@ -410,6 +419,7 @@ export function Autocomplete({
 
 export interface RatingProps extends CoreRatingProps {
   onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
 }
 
 export function Rating({
@@ -419,6 +429,7 @@ export function Rating({
   readOnly,
   disabled,
   onChange,
+  onValueChange,
   ...props
 }: RatingProps) {
   const flow = useFlowProps("fui-rating", props);
@@ -438,7 +449,10 @@ export function Rating({
           aria-checked={point === value}
           aria-label={`${point} out of ${maximum}`}
           disabled={disabled || readOnly}
-          onClick={() => onChange?.(point)}
+          onClick={() => {
+            onChange?.(point);
+            onValueChange?.(point);
+          }}
         >
           <Icon icon="fa-solid fa-star" />
         </button>
@@ -601,6 +615,7 @@ export interface FilePreview {
 }
 export interface FileUploadProps extends CoreFileUploadProps {
   onChange?: (files: File[]) => void;
+  onValueChange?: (files: File[]) => void;
 }
 
 export function FileUpload({
@@ -610,6 +625,7 @@ export function FileUpload({
   maxSize,
   disabled,
   onChange,
+  onValueChange,
   ...props
 }: FileUploadProps) {
   const [files, setFiles] = useState<FilePreview[]>([]);
@@ -635,6 +651,7 @@ export function FileUpload({
       })),
     );
     onChange?.(accepted);
+    onValueChange?.(accepted);
   };
 
   return (

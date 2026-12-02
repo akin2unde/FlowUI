@@ -273,7 +273,7 @@ function ComponentPreview({ name }: { name: string }) {
       preview = (
         <TextArea
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onValueChange={setText}
           placeholder="Notes"
         />
       );
@@ -417,7 +417,7 @@ function ComponentPreview({ name }: { name: string }) {
           <DateTime
             mode={dateMode}
             value={dateValues[dateMode]}
-            onChange={(next) =>
+            onValueChange={(next) =>
               setDateValues((previous) => ({ ...previous, [dateMode]: next }))
             }
           />

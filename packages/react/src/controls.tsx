@@ -80,6 +80,7 @@ export function Knob({
 
 export interface OTPInputProps extends CoreOTPInputProps {
   onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   onComplete?: (value: string) => void;
 }
 
@@ -91,6 +92,7 @@ export function OTPInput({
   disabled,
   name,
   onChange,
+  onValueChange,
   onComplete,
   ...props
 }: OTPInputProps) {
@@ -103,6 +105,7 @@ export function OTPInput({
     next[index] = accepted;
     const joined = next.join("");
     onChange?.(joined);
+    onValueChange?.(joined);
     if (accepted && index < length - 1) inputs.current[index + 1]?.focus();
     if (joined.length === length) onComplete?.(joined);
   };
@@ -134,6 +137,7 @@ export function OTPInput({
               .replace(numericOnly ? /\D/g : /$^/, "")
               .slice(0, length);
             onChange?.(pasted);
+            onValueChange?.(pasted);
             if (pasted.length === length) onComplete?.(pasted);
             inputs.current[Math.min(pasted.length, length - 1)]?.focus();
           }}
@@ -145,6 +149,7 @@ export function OTPInput({
 
 export interface PhoneInputProps extends CorePhoneInputProps {
   onChange?: (value: PhoneNumberValue) => void;
+  onValueChange?: (value: PhoneNumberValue) => void;
 }
 
 export function PhoneInput({
@@ -155,6 +160,7 @@ export function PhoneInput({
   disabled,
   name,
   onChange,
+  onValueChange,
   ...props
 }: PhoneInputProps) {
   const [draft, setDraft] = useState<PhoneNumberValue>();
@@ -180,6 +186,7 @@ export function PhoneInput({
   const update = (next: PhoneNumberValue) => {
     if (value === undefined) setDraft(next);
     onChange?.(next);
+    onValueChange?.(next);
   };
   const choose = (country: PhoneCountry) => {
     update({

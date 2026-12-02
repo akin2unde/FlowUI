@@ -132,6 +132,7 @@ export interface PasswordInputProps
       keyof CorePasswordInputProps | "type" | "size"
     > {
   ref?: Ref<HTMLInputElement>;
+  onValueChange?: (value: string) => void;
   wrapperClassName?: string;
   onVisibilityChange?: (visible: boolean) => void;
 }
@@ -156,6 +157,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       visible,
       onVisibilityChange,
       onChange,
+      onValueChange,
       ...props
     }: PasswordInputProps,
     forwardedRef,
@@ -197,7 +199,9 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           autoComplete={autoComplete}
           tabIndex={tabIndex}
           onChange={(event) => {
-            setCurrentValue(event.target.value);
+            const next = event.currentTarget.value;
+            setCurrentValue(next);
+            onValueChange?.(next);
             onChange?.(event);
           }}
         />
@@ -222,6 +226,7 @@ export interface TextAreaProps
     BaseUIProps,
     Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, keyof BaseUIProps> {
   ref?: Ref<HTMLTextAreaElement>;
+  onValueChange?: (value: string) => void;
 }
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
   function TextArea(
@@ -235,6 +240,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
       required,
       rows = 4,
       onChange,
+      onValueChange,
       ...props
     }: TextAreaProps,
     forwardedRef,
@@ -258,7 +264,9 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         required={required}
         rows={rows}
         onChange={(event) => {
-          setCurrentValue(event.target.value);
+          const next = event.currentTarget.value;
+          setCurrentValue(next);
+          onValueChange?.(next);
           onChange?.(event);
         }}
       />
@@ -280,6 +288,7 @@ export interface CheckboxProps
   value?: string;
   disabled?: boolean;
   onChange?: ChangeEventHandler<HTMLInputElement>;
+  onValueChange?: (checked: boolean) => void;
 }
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   function Checkbox(
@@ -292,6 +301,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       value,
       disabled,
       onChange,
+      onValueChange,
       ...props
     }: CheckboxProps,
     forwardedRef,
@@ -314,8 +324,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           value={value ?? ""}
           disabled={disabled}
           onChange={(event) => {
-            setCurrentChecked(event.target.checked);
+            const next = event.currentTarget.checked;
+            setCurrentChecked(next);
             onChange?.(event);
+            onValueChange?.(next);
           }}
         />
         <span>{label}</span>
@@ -336,6 +348,7 @@ export const RadioButton = forwardRef<HTMLInputElement, RadioButtonProps>(
       value,
       disabled,
       onChange,
+      onValueChange,
       ...props
     }: RadioButtonProps,
     forwardedRef,
@@ -358,8 +371,10 @@ export const RadioButton = forwardRef<HTMLInputElement, RadioButtonProps>(
           value={value ?? ""}
           disabled={disabled}
           onChange={(event) => {
-            setCurrentChecked(event.target.checked);
+            const next = event.currentTarget.checked;
+            setCurrentChecked(next);
             onChange?.(event);
+            onValueChange?.(next);
           }}
         />
         <span>{label}</span>
@@ -374,6 +389,7 @@ export interface RadioGroupProps extends BaseUIProps, FlexContainerProps {
   options: SelectOption[];
   orientation?: "horizontal" | "vertical";
   onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 export function RadioGroup({
   name,
@@ -381,6 +397,7 @@ export function RadioGroup({
   options,
   orientation = "vertical",
   onChange,
+  onValueChange,
   ...props
 }: RadioGroupProps) {
   const flow = useFlowProps(
@@ -397,7 +414,10 @@ export function RadioGroup({
           label={option.label}
           checked={value === option.value}
           disabled={option.disabled}
-          onChange={() => onChange?.(option.value)}
+          onChange={() => {
+            onChange?.(option.value);
+            onValueChange?.(option.value);
+          }}
         />
       ))}
     </div>
@@ -409,12 +429,14 @@ export interface ColorPickerProps extends BaseUIProps {
   name?: string;
   disabled?: boolean;
   onChange?: ChangeEventHandler<HTMLInputElement>;
+  onValueChange?: (value: string) => void;
 }
 export function ColorPicker({
   value,
   name,
   disabled,
   onChange,
+  onValueChange,
   ...props
 }: ColorPickerProps) {
   const flow = useFlowProps("fui-color", props);
@@ -430,8 +452,10 @@ export function ColorPicker({
       name={name}
       disabled={disabled}
       onChange={(event) => {
-        setCurrentValue(event.target.value);
+        const next = event.currentTarget.value;
+        setCurrentValue(next);
         onChange?.(event);
+        onValueChange?.(next);
       }}
     />
   );

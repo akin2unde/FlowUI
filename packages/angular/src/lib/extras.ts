@@ -98,7 +98,7 @@ export class FlowSliderComponent extends FlowComponentBase {
         [checked]="checked"
         [name]="name ?? ''"
         [disabled]="disabled"
-        (change)="checkedChange.emit($any($event.target).checked)"
+        (change)="changeChecked($any($event.target).checked)"
       />
       <span class="fui-switch-track" aria-hidden="true">
         <span class="fui-switch-thumb"></span>
@@ -114,6 +114,12 @@ export class FlowSwitchComponent extends FlowComponentBase {
   @Input() disabled = false;
 
   @Output() checkedChange = new EventEmitter<boolean>();
+  @Output() valueChange = new EventEmitter<boolean>();
+
+  changeChecked(checked: boolean): void {
+    this.checkedChange.emit(checked);
+    this.valueChange.emit(checked);
+  }
 
   view = () => this.resolved("fui-switch-label");
 }

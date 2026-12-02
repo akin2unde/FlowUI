@@ -173,6 +173,28 @@ Blazor:
 
 React and Angular Dropdown support keyboard arrows, disabled-option skipping, Enter selection and Escape dismissal. React Dropdown supports `onOpenChange`; Angular exposes `open` and its existing output events. Browser Dialogs trap focus and restore it on dismissal. React adds `initialFocusRef`, `returnFocusRef`, `contentRef`, `trapFocus` and `restoreFocus`; Angular adds `initialFocus`, `trapFocus`, `restoreFocus` and accessible name/description inputs. Blazor adds `InitialFocusId` and `ReturnFocusId` alongside its native modal behaviour. Native Dialog accepts focus refs and uses native Modal semantics; it does not implement a browser DOM focus trap.
 
+## Text value changes
+
+React and React Native TextArea accept `onValueChange` with the new string value.
+
+```tsx
+<TextArea value={description} onValueChange={setDescription} />
+```
+
+React still supports the native `onChange` event. React Native still supports `onChangeText`. Angular uses `(valueChange)` or `[(value)]`, and Blazor uses `ValueChanged` or `@bind-Value` with `UpdateOn="FlowUpdateOn.Input"` for updates while typing.
+
+## Picker and selection value changes
+
+React and React Native DateTime accept `onValueChange` with a date or time string. The existing `onChange` receives the same string. When both callbacks are provided, both run once per accepted change.
+
+```tsx
+<DateTime mode="date" value={startDate} onValueChange={setStartDate} />
+```
+
+React Rating and Slider emit numbers, and Switch and Checkbox emit booleans. React Dropdown emits the selected option's value and emits `undefined` on clear. Its existing `onChange` still receives the full option on selection and `onClear` still runs on clear. React Autocomplete emits the selected option's value. React OTPInput emits the entered code, PhoneInput emits a phone value object, and FileUpload emits the accepted files. React MultiSelect and TreeMultiSelect emit arrays of selected values. React Native Autocomplete emits the text as it changes, including when a suggestion is selected.
+
+Angular DateTime and Rating use `(valueChange)`. Angular Checkbox and Switch support `(valueChange)` alongside `(checkedChange)`. Blazor uses its existing `ValueChanged` callbacks for these controls.
+
 ## Tables and popovers
 
 FlowUI 1.0.6 accepts typed model rows directly in React and Angular. React Native and Blazor also accept typed model rows.

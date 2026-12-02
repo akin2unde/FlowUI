@@ -8,6 +8,7 @@ import {
   FlowUIProvider,
   Input,
   Table,
+  TextArea,
   WorkflowStepper,
 } from "./index";
 
@@ -148,4 +149,54 @@ it("applies layout styles to the visible control and divider color to the line",
   expect(divider?.style.getPropertyValue("--fui-control-background")).toBe(
     "#e5d8f2",
   );
+});
+
+it("reports textarea text and preserves the native change event", async () => {
+  const onValueChange = vi.fn();
+  const onChange = vi.fn((event) => event.currentTarget.value);
+  await act(async () =>
+    root.render(
+      <FlowUIProvider>
+        <TextArea onValueChange={onValueChange} onChange={onChange} />
+      </FlowUIProvider>,
+    ),
+  );
+
+  const textarea = host.querySelector("textarea")!;
+  const setValue = Object.getOwnPropertyDescriptor(
+    HTMLTextAreaElement.prototype,
+    "value",
+  )!.set!;
+  await act(async () => {
+    setValue.call(textarea, "Updated description");
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith("Updated description");
+  expect(onChange).toHaveBeenCalledOnce();
+  expect(onChange.mock.results[0]?.value).toBe("Updated description");
+});
+
+it("reports the same date-time value through both change callbacks", async () => {
+  const onChange = vi.fn();
+  const onValueChange = vi.fn();
+  await act(async () =>
+    root.render(
+      <FlowUIProvider>
+        <DateTime
+          mode="time"
+          value="09:30"
+          showDayBoundaryButtons
+          onChange={onChange}
+          onValueChange={onValueChange}
+        />
+      </FlowUIProvider>,
+    ),
+  );
+
+  await click('button[aria-label="Choose time"]');
+  await click('button[aria-label="Start of day"]');
+
+  expect(onChange).toHaveBeenCalledExactlyOnceWith("00:00");
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith("00:00");
 });

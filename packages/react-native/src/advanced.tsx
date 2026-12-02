@@ -179,6 +179,7 @@ export interface DateTimeProps {
   style?: StyleProp<ViewStyle>;
   mode?: DateTimeMode;
   onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   min?: string;
   max?: string;
   disabled?: boolean;
@@ -196,6 +197,7 @@ export function DateTime({
   style,
   mode = "datetime",
   onChange,
+  onValueChange,
   min,
   max,
   disabled,
@@ -225,15 +227,20 @@ export function DateTime({
     mode === "time" ? time : `${selectedDate || dayKey(new Date())}T${time}`;
   const dateValue = (date: Date) =>
     mode === "date" ? dayKey(date) : `${dayKey(date)}T${selectedTime}`;
+  const emitValue = (next: string) => {
+    onChange?.(next);
+    onValueChange?.(next);
+  };
   const chooseDate = (date: Date) => {
     const next = dateValue(date);
     if (allowed(next)) {
-      onChange?.(next);
+      emitValue(next);
       setPicker(null);
     }
   };
   const chooseTime = (time: string) => {
-    if (allowed(timeValue(time))) onChange?.(timeValue(time));
+    const next = timeValue(time);
+    if (allowed(next)) emitValue(next);
   };
   function open(next: "date" | "time") {
     if (next === "date") {
@@ -799,6 +806,7 @@ export function Autocomplete({
   items,
   value,
   onChangeText,
+  onValueChange,
   onSelect,
   placeholder,
   minCharacters = 1,
@@ -807,7 +815,8 @@ export function Autocomplete({
 }: {
   items: string[];
   value: string;
-  onChangeText: (value: string) => void;
+  onChangeText?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   onSelect?: (value: string) => void;
   placeholder?: string;
   minCharacters?: number;
@@ -844,7 +853,8 @@ export function Autocomplete({
           editable={!disabled}
           style={{ flex: 1, borderWidth: 0 }}
           onChangeText={(text) => {
-            onChangeText(text);
+            onChangeText?.(text);
+            onValueChange?.(text);
             setBrowse(false);
             setOpen(true);
           }}
@@ -872,7 +882,8 @@ export function Autocomplete({
             <Action
               key={item}
               onPress={() => {
-                onChangeText(item);
+                onChangeText?.(item);
+                onValueChange?.(item);
                 onSelect?.(item);
                 setOpen(false);
               }}

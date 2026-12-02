@@ -278,7 +278,7 @@ export class FlowTextAreaComponent extends FlowComponentBase {
         [name]="name ?? ''"
         [value]="value ?? ''"
         [disabled]="disabled"
-        (change)="checkedChange.emit($any($event.target).checked)"
+        (change)="changeChecked($any($event.target).checked)"
       />
       <span>{{ label }}</span>
     </label>
@@ -292,6 +292,12 @@ export class FlowCheckboxComponent extends FlowComponentBase {
   @Input() disabled = false;
 
   @Output() checkedChange = new EventEmitter<boolean>();
+  @Output() valueChange = new EventEmitter<boolean>();
+
+  changeChecked(checked: boolean): void {
+    this.checkedChange.emit(checked);
+    this.valueChange.emit(checked);
+  }
 
   view = () => this.resolved("fui-check-label");
 }

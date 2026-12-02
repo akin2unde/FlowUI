@@ -1,3 +1,8 @@
+# FlowUI 1.0.7
+
+- Added string-valued `onValueChange` to React TextArea and PasswordInput and to React Native text inputs, including TextArea. Existing callbacks remain supported.
+- Added value-change callbacks to DateTime in React and React Native and aligned additional form and selection controls with their platform conventions.
+
 # FlowUI 1.0.6
 
 - React and Angular tables accept model interfaces directly while checking column fields against the row type.

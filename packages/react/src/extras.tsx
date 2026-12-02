@@ -48,6 +48,7 @@ export function Card({
 
 export interface SliderProps extends CoreSliderProps {
   onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
   showValue?: boolean;
 }
 
@@ -59,6 +60,7 @@ export function Slider({
   name,
   disabled,
   onChange,
+  onValueChange,
   showValue = true,
   ...props
 }: SliderProps) {
@@ -75,7 +77,11 @@ export function Slider({
         value={value}
         name={name}
         disabled={disabled}
-        onChange={(event) => onChange?.(Number(event.target.value))}
+        onChange={(event) => {
+          const next = Number(event.target.value);
+          onChange?.(next);
+          onValueChange?.(next);
+        }}
       />
       {showValue && <output className="fui-slider-value">{value}</output>}
     </div>
@@ -84,6 +90,7 @@ export function Slider({
 
 export interface SwitchProps extends CoreSwitchProps {
   onChange?: (checked: boolean) => void;
+  onValueChange?: (checked: boolean) => void;
 }
 
 export function Switch({
@@ -92,6 +99,7 @@ export function Switch({
   name,
   disabled,
   onChange,
+  onValueChange,
   ...props
 }: SwitchProps) {
   const flow = useFlowProps("fui-switch-label", props);
@@ -105,7 +113,11 @@ export function Switch({
         checked={checked}
         name={name}
         disabled={disabled}
-        onChange={(event) => onChange?.(event.target.checked)}
+        onChange={(event) => {
+          const next = event.target.checked;
+          onChange?.(next);
+          onValueChange?.(next);
+        }}
       />
       <span className="fui-switch-track" aria-hidden="true">
         <span className="fui-switch-thumb" />

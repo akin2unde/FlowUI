@@ -796,7 +796,7 @@ export function App() {
               <TextArea
                 value={notes}
                 placeholder="Notes"
-                onChange={(event) => setNotes(event.target.value)}
+                onValueChange={setNotes}
               />
 
               <HC wrap="wrap" gap="lg">

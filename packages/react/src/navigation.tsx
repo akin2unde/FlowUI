@@ -86,6 +86,7 @@ export interface DropdownProps
   onClear?: () => void;
   onOpenChange?: (open: boolean) => void;
   onChange?: (model: DropdownModel) => void;
+  onValueChange?: (value: DropdownModel["value"] | undefined) => void;
 }
 export function Dropdown({
   value,
@@ -114,6 +115,7 @@ export function Dropdown({
   onClear,
   onOpenChange,
   onChange,
+  onValueChange,
   ...props
 }: DropdownProps) {
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -151,6 +153,7 @@ export function Dropdown({
     if (disabled || readOnly || option.disabled) return;
     if (value === undefined) setInternalValue(option.value);
     onChange?.(option);
+    onValueChange?.(option.value);
     show(false);
     setQuery("");
     trigger.current?.focus();
@@ -274,6 +277,7 @@ export function Dropdown({
           onClick={() => {
             if (value === undefined) setInternalValue(undefined);
             onClear?.();
+            onValueChange?.(undefined);
             trigger.current?.focus();
           }}
         >

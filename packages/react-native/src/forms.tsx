@@ -145,6 +145,7 @@ export interface InputProps extends TextInputProps, ClassName {
   minLength?: number;
   backgroundColor?: string;
   textColor?: string;
+  onValueChange?: (value: string) => void;
   onValidationChange?: (valid: boolean, message?: string) => void;
 
   invalid?: boolean;
@@ -167,6 +168,7 @@ export const Input = forwardRef<NativeTextInput, InputProps>(function Input(
     onFocus,
     onBlur,
     onChangeText,
+    onValueChange,
     ...props
   }: InputProps,
   ref,
@@ -203,6 +205,7 @@ export const Input = forwardRef<NativeTextInput, InputProps>(function Input(
       onChangeText={(text: string) => {
         currentText.current = text;
         onChangeText?.(text);
+        onValueChange?.(text);
       }}
       onFocus={(
         event: Parameters<NonNullable<TextInputProps["onFocus"]>>[0],
@@ -367,6 +370,7 @@ export function MoneyInput({
 export interface CheckboxProps {
   checked: boolean;
   onCheckedChange?: (checked: boolean) => void;
+  onValueChange?: (checked: boolean) => void;
   label?: ReactNode;
   disabled?: boolean;
   className?: string;
@@ -379,6 +383,7 @@ export interface CheckboxProps {
 export function Checkbox({
   checked,
   onCheckedChange,
+  onValueChange,
   label,
   disabled,
   className,
@@ -393,7 +398,10 @@ export function Checkbox({
       accessibilityRole="checkbox"
       accessibilityState={{ checked, disabled }}
       disabled={disabled}
-      onPress={() => onCheckedChange?.(!checked)}
+      onPress={() => {
+        onCheckedChange?.(!checked);
+        onValueChange?.(!checked);
+      }}
       className={`flex-row items-center gap-3 ${className ?? ""}`}
       style={[{ opacity: disabled ? 0.5 : 1 }, style]}
     >

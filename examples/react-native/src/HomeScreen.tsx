@@ -226,7 +226,7 @@ export function HomeScreen() {
             iconColor="#8a16d1"
             mode={dateMode}
             value={dateValues[dateMode]}
-            onChange={(next) =>
+            onValueChange={(next) =>
               setDateValues((previous) => ({ ...previous, [dateMode]: next }))
             }
           />
@@ -414,7 +414,7 @@ export function HomeScreen() {
               <FormField label="Description">
                 <TextArea
                   value={notes}
-                  onChangeText={setNotes}
+                  onValueChange={setNotes}
                   placeholder="Description"
                 />
               </FormField>

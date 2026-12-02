@@ -47,6 +47,7 @@ function closeStyle(colors: ChipColors): CSSProperties {
 export interface MultiSelectProps extends CoreMultiSelectProps {
   renderOption?: (option: DropdownModel, selected: boolean) => ReactNode;
   renderChip?: (option: DropdownModel) => ReactNode;
+  onValueChange?: (values: Array<string | number>) => void;
   onChange?: (
     values: Array<string | number>,
     selectedOptions: DropdownModel[],
@@ -76,6 +77,7 @@ export function MultiSelect({
   renderOption,
   renderChip,
   onChange,
+  onValueChange,
   onSearchChange,
   onLoadMore,
   ...props
@@ -98,11 +100,13 @@ export function MultiSelect({
     chipCloseIconColor,
   };
   const flow = useFlowProps("fui-multi-select", props);
-  const emit = (values: Array<string | number>) =>
+  const emit = (values: Array<string | number>) => {
     onChange?.(
       values,
       options.filter((option) => values.includes(option.value)),
     );
+    onValueChange?.(values);
+  };
   const toggle = (option: DropdownModel) => {
     if (option.disabled) return;
     emit(
@@ -373,6 +377,7 @@ function TreeMultiNode({
 export interface TreeMultiSelectProps extends CoreTreeMultiSelectProps {
   renderNode?: (node: TreeModel, selected: boolean) => ReactNode;
   renderChip?: (node: TreeModel) => ReactNode;
+  onValueChange?: (values: Array<string | number>) => void;
   onChange?: (
     values: Array<string | number>,
     selectedNodes: TreeModel[],
@@ -400,6 +405,7 @@ export function TreeMultiSelect({
   renderNode,
   renderChip,
   onChange,
+  onValueChange,
   onExpandedValuesChange,
   onSearchChange,
   onLoadChildren,
@@ -418,8 +424,10 @@ export function TreeMultiSelect({
   const filtered = filterTree(nodes, query);
   const colors = { chipTextColor, chipBackgroundColor, chipCloseIconColor };
   const flow = useFlowProps("fui-tree-multi-select", props);
-  const emit = (values: Array<string | number>) =>
+  const emit = (values: Array<string | number>) => {
     onChange?.(values, selectedTreeModels(nodes, values));
+    onValueChange?.(values);
+  };
   const toggle = (node: TreeModel) => {
     if (node.disabled || node.selectable === false) return;
     const targets = cascadeSelection
