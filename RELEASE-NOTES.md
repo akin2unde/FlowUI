@@ -1,3 +1,7 @@
+# FlowUI 1.0.8
+
+- Added a Chips input for React, Angular, React Native and Blazor. It binds a list of strings, commits on Enter, and supports removal, disabling and custom styling. Each framework includes an example and documentation.
+
 # FlowUI 1.0.7
 
 - Added string-valued `onValueChange` to React TextArea and PasswordInput and to React Native text inputs, including TextArea. Existing callbacks remain supported.

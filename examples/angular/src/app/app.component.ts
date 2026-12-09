@@ -36,6 +36,7 @@ import {
   FlowTableComponent,
   FlowTabsComponent,
   FlowTextAreaComponent,
+  FlowChipsComponent,
   FlowTimelineComponent,
   FlowTooltipComponent,
   FlowTreeComponent,
@@ -97,6 +98,7 @@ import {
     FlowTableComponent,
     FlowTabsComponent,
     FlowTextAreaComponent,
+    FlowChipsComponent,
     FlowTimelineComponent,
     FlowTooltipComponent,
     FlowTreeComponent,
@@ -160,6 +162,7 @@ export class AppComponent {
       },
     ],
   };
+  tags = ["Design", "QA"];
   readonly componentCatalog = [
     [
       "Layout",
@@ -292,6 +295,12 @@ export class AppComponent {
       "Autocomplete",
       "Searches options while typing.",
       `<fui-autocomplete [options]="options" />`,
+    ],
+    [
+      "Forms",
+      "Chips",
+      "Turns typed text into removable chips and binds a list of strings.",
+      `<fui-chips [(value)]="tags" placeholder="Type a tag and press Enter" />`,
     ],
     [
       "Forms",

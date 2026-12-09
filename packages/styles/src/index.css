@@ -1642,3 +1642,69 @@
     block-size: 1rem;
   }
 }
+
+@layer components {
+  .fui-control.fui-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fui-chip-gap, 0.375rem);
+    padding-block: 0.25rem;
+  }
+
+  .fui-chips[hidden] {
+    display: none;
+  }
+
+  .fui-chips:focus-within {
+    border-color: var(--fui-field-focus-border, var(--fui-color-borderStrong));
+    box-shadow: var(--fui-field-focus-shadow, none);
+  }
+
+  .fui-chips[data-disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .fui-chips-input {
+    flex: 1 1 8ch;
+    min-width: 0;
+    min-height: 1.75rem;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  .fui-chips-input::placeholder {
+    color: var(--fui-control-placeholder, var(--fui-color-textMuted));
+  }
+
+  .fui-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    max-width: 100%;
+    padding: 0.15em 0.55em;
+    border-radius: var(--fui-chip-radius, 999px);
+    background: var(
+      --fui-chip-bg,
+      var(--fui-color-surfaceMuted, var(--fui-color-border))
+    );
+    color: var(--fui-chip-text, inherit);
+    overflow-wrap: anywhere;
+  }
+
+  .fui-chip > button {
+    color: var(--fui-chip-close, currentColor);
+    font: inherit;
+    flex: none;
+    cursor: pointer;
+  }
+
+  .fui-chip > button:disabled {
+    cursor: not-allowed;
+  }
+}

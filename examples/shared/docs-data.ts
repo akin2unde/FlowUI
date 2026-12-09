@@ -15541,6 +15541,11 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "onValueChange",
+          type: "(value: string) => void",
+          optional: true,
+        },
+        {
           name: "onValidationChange",
           type: "(valid: boolean, message?: string) => void",
           optional: true,
@@ -15583,6 +15588,11 @@ export const componentDocs: ComponentDoc[] = [
         {
           name: "ref",
           type: "Ref<HTMLInputElement>",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
+          type: "(value: string) => void",
           optional: true,
         },
         {
@@ -16095,6 +16105,11 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "onValueChange",
+          type: "(value: string) => void",
+          optional: true,
+        },
+        {
           name: "onValidationChange",
           type: "(valid: boolean, message?: string) => void",
           optional: true,
@@ -16471,6 +16486,11 @@ export const componentDocs: ComponentDoc[] = [
         },
         {
           name: "onChange",
+          type: "(value: string) => void",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
           type: "(value: string) => void",
           optional: true,
         },
@@ -17236,6 +17256,11 @@ export const componentDocs: ComponentDoc[] = [
         },
         {
           name: "onChange",
+          type: "(value: PhoneNumberValue) => void",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
           type: "(value: PhoneNumberValue) => void",
           optional: true,
         },
@@ -18025,6 +18050,11 @@ export const componentDocs: ComponentDoc[] = [
           type: "(value: string) => void",
           optional: true,
         },
+        {
+          name: "onValueChange",
+          type: "(value: string) => void",
+          optional: true,
+        },
       ],
       angular: [
         {
@@ -18485,6 +18515,11 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "onValueChange",
+          type: "(value: string) => void",
+          optional: true,
+        },
+        {
           name: "min",
           type: "string",
           optional: true,
@@ -18838,6 +18873,11 @@ export const componentDocs: ComponentDoc[] = [
         {
           name: "onChange",
           type: "(option: DropdownModel) => void",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
+          type: '(value: DropdownModel["value"]) => void',
           optional: true,
         },
       ],
@@ -19554,6 +19594,888 @@ export const componentDocs: ComponentDoc[] = [
   },
   {
     group: "Forms",
+    name: "Chips",
+    description:
+      "Turns typed text into removable chips and binds a list of strings.",
+    code: {
+      react:
+        'import { useState } from "react";\nimport { Chips } from "@akin2unde/flowui-react";\n\nexport function ChipsExample() {\n  const [tags, setTags] = useState(["Design", "QA"]);\n  return <Chips aria-label="Tags" value={tags} onValueChange={setTags}\n    placeholder="Type a tag and press Enter" chipBorderRadius={8} chipGap={6} />;\n}',
+      angular:
+        '<fui-chips [(value)]="tags" placeholder="Type a tag and press Enter" />',
+      native:
+        '<Chips accessibilityLabel="Tags" value={tags} onValueChange={setTags} placeholder="Type a tag and press Enter" />',
+    },
+    props: {
+      react: [
+        {
+          name: "margin",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginX",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginY",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginTop",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginRight",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginBottom",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginLeft",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "padding",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingX",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingY",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingTop",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingRight",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingBottom",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingLeft",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "display",
+          type: 'ResponsiveValue< | "none" | "block" | "inline" | "inline-block" | "flex" | "inline-flex" | "grid" >',
+          optional: true,
+        },
+        {
+          name: "width",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "minWidth",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "maxWidth",
+          type: 'ResponsiveValue<DimensionValue | "none">',
+          optional: true,
+        },
+        {
+          name: "height",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "minHeight",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "maxHeight",
+          type: 'ResponsiveValue<DimensionValue | "none">',
+          optional: true,
+        },
+        {
+          name: "overflow",
+          type: 'ResponsiveValue<"visible" | "hidden" | "clip" | "scroll" | "auto">',
+          optional: true,
+        },
+        {
+          name: "overflowX",
+          type: 'ResponsiveValue< "visible" | "hidden" | "clip" | "scroll" | "auto" >',
+          optional: true,
+        },
+        {
+          name: "overflowY",
+          type: 'ResponsiveValue< "visible" | "hidden" | "clip" | "scroll" | "auto" >',
+          optional: true,
+        },
+        {
+          name: "positionType",
+          type: "ResponsiveValue<PositionValue>",
+          optional: true,
+        },
+        {
+          name: "absolute",
+          type: "ResponsiveValue<boolean>",
+          optional: true,
+        },
+        {
+          name: "top",
+          type: 'ResponsiveValue<CSSLength | "auto">',
+          optional: true,
+        },
+        {
+          name: "right",
+          type: 'ResponsiveValue<CSSLength | "auto">',
+          optional: true,
+        },
+        {
+          name: "bottom",
+          type: 'ResponsiveValue<CSSLength | "auto">',
+          optional: true,
+        },
+        {
+          name: "left",
+          type: 'ResponsiveValue<CSSLength | "auto">',
+          optional: true,
+        },
+        {
+          name: "zIndex",
+          type: 'ResponsiveValue<number | "auto">',
+          optional: true,
+        },
+        {
+          name: "flex",
+          type: "ResponsiveValue<number | string>",
+          optional: true,
+        },
+        {
+          name: "flexGrow",
+          type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "flexShrink",
+          type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "flexBasis",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "selfAlign",
+          type: "ResponsiveValue<AlignValue>",
+          optional: true,
+        },
+        {
+          name: "order",
+          type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "borderWidth",
+          type: "ResponsiveValue<CSSLength>",
+          optional: true,
+        },
+        {
+          name: "borderStyle",
+          type: 'ResponsiveValue< "none" | "solid" | "dashed" | "dotted" | "double" >',
+          optional: true,
+        },
+        {
+          name: "borderColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "cornerRadius",
+          type: "ResponsiveValue<RadiusValue>",
+          optional: true,
+        },
+        {
+          name: "textColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "iconColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "placeholderColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "panelBackgroundColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "panelTextColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "optionHoverBackgroundColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "selectedOptionBackgroundColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "selectedOptionTextColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "backgroundColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "opacity",
+          type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "shadow",
+          type: 'ResponsiveValue<"none" | "xs" | "sm" | "md" | "lg" | "xl">',
+          optional: true,
+        },
+        {
+          name: "id",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "hidden",
+          type: "boolean",
+          optional: true,
+        },
+        {
+          name: "testId",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "focusStyle",
+          type: "FieldFocusStyle",
+          optional: true,
+        },
+        {
+          name: "className",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "style",
+          type: "Readonly<FlowUIStyle>",
+          optional: true,
+        },
+        {
+          name: "value",
+          type: "string[]",
+          optional: true,
+        },
+        {
+          name: "disabled",
+          type: "boolean",
+          optional: true,
+        },
+        {
+          name: "placeholder",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "defaultValue",
+          type: "string[]",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
+          type: "(value: string[]) => void",
+          optional: true,
+        },
+        {
+          name: "chipBackgroundColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipTextColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipCloseIconColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipBorderRadius",
+          type: "CSSLength",
+          optional: true,
+        },
+        {
+          name: "chipGap",
+          type: "CSSLength",
+          optional: true,
+        },
+      ],
+      angular: [
+        {
+          name: "nativeAttributes",
+          type: "Record<\n    string,\n    string | number | boolean | null | undefined\n  >",
+          optional: true,
+        },
+        {
+          name: "id",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "focusStyle",
+          type: "FieldFocusStyle",
+          optional: true,
+        },
+        {
+          name: "hidden",
+          type: "boolean",
+          optional: true,
+        },
+        {
+          name: "testId",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "className",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "style",
+          type: "Readonly<FlowUIStyle>",
+          optional: true,
+        },
+        {
+          name: "width",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "minWidth",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "maxWidth",
+          type: 'ResponsiveValue<DimensionValue | "none">',
+          optional: true,
+        },
+        {
+          name: "height",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "minHeight",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "maxHeight",
+          type: 'ResponsiveValue<DimensionValue | "none">',
+          optional: true,
+        },
+        {
+          name: "display",
+          type: 'ResponsiveValue<\n    | "none"\n    | "block"\n    | "inline"\n    | "inline-block"\n    | "flex"\n    | "inline-flex"\n    | "grid"\n  >',
+          optional: true,
+        },
+        {
+          name: "overflow",
+          type: 'ResponsiveValue<\n    "visible" | "hidden" | "clip" | "scroll" | "auto"\n  >',
+          optional: true,
+        },
+        {
+          name: "overflowX",
+          type: 'ResponsiveValue<\n    "visible" | "hidden" | "clip" | "scroll" | "auto"\n  >',
+          optional: true,
+        },
+        {
+          name: "overflowY",
+          type: 'ResponsiveValue<\n    "visible" | "hidden" | "clip" | "scroll" | "auto"\n  >',
+          optional: true,
+        },
+        {
+          name: "positionType",
+          type: "ResponsiveValue<PositionValue>",
+          optional: true,
+        },
+        {
+          name: "absolute",
+          type: "ResponsiveValue<boolean>",
+          optional: true,
+        },
+        {
+          name: "top",
+          type: 'ResponsiveValue<CSSLength | "auto">',
+          optional: true,
+        },
+        {
+          name: "right",
+          type: 'ResponsiveValue<CSSLength | "auto">',
+          optional: true,
+        },
+        {
+          name: "bottom",
+          type: 'ResponsiveValue<CSSLength | "auto">',
+          optional: true,
+        },
+        {
+          name: "left",
+          type: 'ResponsiveValue<CSSLength | "auto">',
+          optional: true,
+        },
+        {
+          name: "zIndex",
+          type: 'ResponsiveValue<number | "auto">',
+          optional: true,
+        },
+        {
+          name: "flex",
+          type: "ResponsiveValue<number | string>",
+          optional: true,
+        },
+        {
+          name: "flexGrow",
+          type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "flexShrink",
+          type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "flexBasis",
+          type: "ResponsiveValue<DimensionValue>",
+          optional: true,
+        },
+        {
+          name: "selfAlign",
+          type: "ResponsiveValue<AlignValue>",
+          optional: true,
+        },
+        {
+          name: "order",
+          type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "direction",
+          type: "ResponsiveValue<FlexDirection>",
+          optional: true,
+        },
+        {
+          name: "wrap",
+          type: "ResponsiveValue<FlexWrap>",
+          optional: true,
+        },
+        {
+          name: "justify",
+          type: 'ResponsiveValue<\n    "start" | "end" | "center" | "between" | "around" | "evenly"\n  >',
+          optional: true,
+        },
+        {
+          name: "align",
+          type: "ResponsiveValue<AlignValue>",
+          optional: true,
+        },
+        {
+          name: "gap",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "rowGap",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "columnGap",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "margin",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginX",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginY",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginTop",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginRight",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginBottom",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "marginLeft",
+          type: 'ResponsiveValue<SpacingValue | "auto">',
+          optional: true,
+        },
+        {
+          name: "padding",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingX",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingY",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingTop",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingRight",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingBottom",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "paddingLeft",
+          type: "ResponsiveValue<SpacingValue>",
+          optional: true,
+        },
+        {
+          name: "borderWidth",
+          type: "ResponsiveValue<CSSLength>",
+          optional: true,
+        },
+        {
+          name: "borderStyle",
+          type: 'ResponsiveValue<\n    "none" | "solid" | "dashed" | "dotted" | "double"\n  >',
+          optional: true,
+        },
+        {
+          name: "borderColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "cornerRadius",
+          type: "ResponsiveValue<RadiusValue>",
+          optional: true,
+        },
+        {
+          name: "iconColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "placeholderColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "panelBackgroundColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "panelTextColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "optionHoverBackgroundColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "selectedOptionBackgroundColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "selectedOptionTextColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "backgroundColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "opacity",
+          type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "shadow",
+          type: 'ResponsiveValue<"none" | "xs" | "sm" | "md" | "lg" | "xl">',
+          optional: true,
+        },
+        {
+          name: "textColor",
+          type: "ResponsiveValue<ColorValue>",
+          optional: true,
+        },
+        {
+          name: "fontFamily",
+          type: "ResponsiveValue<string>",
+          optional: true,
+        },
+        {
+          name: "fontSize",
+          type: 'ResponsiveValue<\n    "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | SpacingValue\n  >',
+          optional: true,
+        },
+        {
+          name: "fontWeight",
+          type: 'ResponsiveValue<\n    | "thin"\n    | "extraLight"\n    | "light"\n    | "normal"\n    | "medium"\n    | "semiBold"\n    | "bold"\n    | "extraBold"\n    | "black"\n    | number\n  >',
+          optional: true,
+        },
+        {
+          name: "textAlign",
+          type: 'ResponsiveValue<\n    "left" | "center" | "right" | "justify" | "start" | "end"\n  >',
+          optional: true,
+        },
+        {
+          name: "textTransform",
+          type: 'ResponsiveValue<\n    "none" | "uppercase" | "lowercase" | "capitalize"\n  >',
+          optional: true,
+        },
+        {
+          name: "lines",
+          type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "value",
+          type: "string[]",
+          optional: true,
+        },
+        {
+          name: "disabled",
+          type: "boolean",
+          optional: true,
+        },
+        {
+          name: "readOnly",
+          type: "boolean",
+          optional: true,
+        },
+        {
+          name: "placeholder",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "name",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "ariaLabel",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "maxLength",
+          type: "number",
+          optional: true,
+        },
+        {
+          name: "autoComplete",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipBackgroundColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipTextColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipCloseIconColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipBorderRadius",
+          type: "CSSLength",
+          optional: true,
+        },
+        {
+          name: "chipGap",
+          type: "CSSLength",
+          optional: true,
+        },
+        {
+          name: "valueChange",
+          type: "See component source",
+          optional: true,
+        },
+        {
+          name: "inputChange",
+          type: "See component source",
+          optional: true,
+        },
+        {
+          name: "keyDown",
+          type: "See component source",
+          optional: true,
+        },
+        {
+          name: "focused",
+          type: "See component source",
+          optional: true,
+        },
+        {
+          name: "blurred",
+          type: "See component source",
+          optional: true,
+        },
+      ],
+      native: [
+        {
+          name: "value",
+          type: "string[]",
+          optional: true,
+        },
+        {
+          name: "defaultValue",
+          type: "string[]",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
+          type: "(value: string[]) => void",
+          optional: true,
+        },
+        {
+          name: "disabled",
+          type: "boolean",
+          optional: true,
+        },
+        {
+          name: "backgroundColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "textColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "placeholder",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "placeholderColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "fontSize",
+          type: "number",
+          optional: true,
+        },
+        {
+          name: "chipBackgroundColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipTextColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipCloseIconColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipBorderRadius",
+          type: "number",
+          optional: true,
+        },
+        {
+          name: "chipGap",
+          type: "number",
+          optional: true,
+        },
+      ],
+    },
+  },
+  {
+    group: "Forms",
     name: "TextArea",
     description: "Captures multiline text.",
     code: {
@@ -19857,6 +20779,11 @@ export const componentDocs: ComponentDoc[] = [
         {
           name: "ref",
           type: "Ref<HTMLTextAreaElement>",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
+          type: "(value: string) => void",
           optional: true,
         },
       ],
@@ -20652,6 +21579,11 @@ export const componentDocs: ComponentDoc[] = [
           type: "ChangeEventHandler<HTMLInputElement>",
           optional: true,
         },
+        {
+          name: "onValueChange",
+          type: "(checked: boolean) => void",
+          optional: true,
+        },
       ],
       angular: [
         {
@@ -21044,6 +21976,11 @@ export const componentDocs: ComponentDoc[] = [
           type: "See component source",
           optional: true,
         },
+        {
+          name: "valueChange",
+          type: "See component source",
+          optional: true,
+        },
       ],
       native: [
         {
@@ -21053,6 +21990,11 @@ export const componentDocs: ComponentDoc[] = [
         },
         {
           name: "onCheckedChange",
+          type: "(checked: boolean) => void",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
           type: "(checked: boolean) => void",
           optional: true,
         },
@@ -21429,6 +22371,11 @@ export const componentDocs: ComponentDoc[] = [
         {
           name: "onChange",
           type: "ChangeEventHandler<HTMLInputElement>",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
+          type: "(checked: boolean) => void",
           optional: true,
         },
       ],
@@ -22187,6 +23134,11 @@ export const componentDocs: ComponentDoc[] = [
         },
         {
           name: "onChange",
+          type: "(value: string) => void",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
           type: "(value: string) => void",
           optional: true,
         },
@@ -22954,6 +23906,11 @@ export const componentDocs: ComponentDoc[] = [
           type: "ChangeEventHandler<HTMLInputElement>",
           optional: true,
         },
+        {
+          name: "onValueChange",
+          type: "(value: string) => void",
+          optional: true,
+        },
       ],
       angular: [
         {
@@ -23674,6 +24631,11 @@ export const componentDocs: ComponentDoc[] = [
         },
         {
           name: "onChange",
+          type: "(value: number) => void",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
           type: "(value: number) => void",
           optional: true,
         },
@@ -24736,6 +25698,11 @@ export const componentDocs: ComponentDoc[] = [
           type: "(checked: boolean) => void",
           optional: true,
         },
+        {
+          name: "onValueChange",
+          type: "(checked: boolean) => void",
+          optional: true,
+        },
       ],
       angular: [
         {
@@ -25120,6 +26087,11 @@ export const componentDocs: ComponentDoc[] = [
         },
         {
           name: "checkedChange",
+          type: "See component source",
+          optional: true,
+        },
+        {
+          name: "valueChange",
           type: "See component source",
           optional: true,
         },
@@ -26631,6 +27603,11 @@ export const componentDocs: ComponentDoc[] = [
         },
         {
           name: "onChange",
+          type: "(value: number) => void",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
           type: "(value: number) => void",
           optional: true,
         },
@@ -28454,6 +29431,11 @@ export const componentDocs: ComponentDoc[] = [
         },
         {
           name: "onChange",
+          type: "(files: File[]) => void",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
           type: "(files: File[]) => void",
           optional: true,
         },
@@ -30347,6 +31329,11 @@ export const componentDocs: ComponentDoc[] = [
           type: "(model: DropdownModel) => void",
           optional: true,
         },
+        {
+          name: "onValueChange",
+          type: '(value: DropdownModel["value"] | undefined) => void',
+          optional: true,
+        },
       ],
       angular: [
         {
@@ -31385,6 +32372,11 @@ export const componentDocs: ComponentDoc[] = [
         {
           name: "renderChip",
           type: "(option: DropdownModel) => ReactNode",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
+          type: "(values: Array<string | number>) => void",
           optional: true,
         },
         {
@@ -33378,6 +34370,11 @@ export const componentDocs: ComponentDoc[] = [
         {
           name: "renderChip",
           type: "(node: TreeModel) => ReactNode",
+          optional: true,
+        },
+        {
+          name: "onValueChange",
+          type: "(values: Array<string | number>) => void",
           optional: true,
         },
         {

@@ -46,3 +46,4 @@ export type {
   FlowActionItemStyle,
 } from "@akin2unde/flowui-core";
 export * from "./workflow-stepper";
+export * from "./chips";

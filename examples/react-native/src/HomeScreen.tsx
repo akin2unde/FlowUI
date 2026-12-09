@@ -52,6 +52,7 @@ import {
   Switch,
   Text,
   TextArea,
+  Chips,
   VC,
   VCenter,
   VStack,
@@ -102,6 +103,7 @@ export function HomeScreen() {
   const [decisionResult, setDecisionResult] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [tags, setTags] = useState(["Design", "QA"]);
   const [notes, setNotes] = useState("");
   const [quantity, setQuantity] = useState("");
   const [amount, setAmount] = useState("");
@@ -410,6 +412,14 @@ export function HomeScreen() {
               </FormField>
               <FormField label="Password">
                 <PasswordInput value={password} onChangeText={setPassword} />
+              </FormField>
+              <FormField label="Tags">
+                <Chips
+                  accessibilityLabel="Tags"
+                  value={tags}
+                  onValueChange={setTags}
+                  placeholder="Type a tag and press Enter"
+                />
               </FormField>
               <FormField label="Description">
                 <TextArea

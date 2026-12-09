@@ -46,6 +46,7 @@ import {
   Table,
   Tabs,
   TextArea,
+  Chips,
   Timeline,
   Tooltip,
   Tree,
@@ -194,6 +195,7 @@ function AsyncPreview() {
   );
 }
 function ComponentPreview({ name }: { name: string }) {
+  const [tags, setTags] = useState(["Design", "QA"]);
   const [text, setText] = useState("");
   const [value, setValue] = useState<string | number>("active");
   const [dropdownValue, setDropdownValue] = useState<
@@ -269,13 +271,18 @@ function ComponentPreview({ name }: { name: string }) {
         />
       );
       break;
+    case "Chips":
+      return (
+        <Chips
+          aria-label="Tags"
+          value={tags}
+          onValueChange={setTags}
+          placeholder="Type a tag and press Enter"
+        />
+      );
     case "TextArea":
       preview = (
-        <TextArea
-          value={text}
-          onValueChange={setText}
-          placeholder="Notes"
-        />
+        <TextArea value={text} onValueChange={setText} placeholder="Notes" />
       );
       break;
     case "Dropdown":

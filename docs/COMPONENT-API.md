@@ -141,10 +141,16 @@ import { WorkflowStepper, type FlowStage } from "@akin2unde/flowui-react";
 
 const stages: FlowStage[] = [
   { Id: "oil", Label: "Oil checked", IsCompleted: true },
-  { Id: "repair", Label: "Repair", IsCurrent: true, Actions: [
-    { Label: "Start repair" }, { Label: "Send for inspection" },
-    { Label: "Request cancellation", IsReadonly: true },
-  ] },
+  {
+    Id: "repair",
+    Label: "Repair",
+    IsCurrent: true,
+    Actions: [
+      { Label: "Start repair" },
+      { Label: "Send for inspection" },
+      { Label: "Request cancellation", IsReadonly: true },
+    ],
+  },
 ];
 
 <WorkflowStepper
@@ -155,7 +161,7 @@ const stages: FlowStage[] = [
   stageTextStyle={{ fontSize: 14, fontWeight: "600" }}
   actionMenuStyle={{ backgroundColor: "#fff", borderRadius: 8 }}
   actionItemStyle={{ selected: { backgroundColor: "#fff0ca" } }}
-/>
+/>;
 ```
 
 - Horizontal stages scroll within the stepper when they exceed its width. Use `direction="vertical"` to stack them.
@@ -170,3 +176,28 @@ const stages: FlowStage[] = [
 - Use `showRowDividers={false}` on Table to hide row dividers. In Blazor, use `ShowRowDividers="false"`.
 - Chart types include `column`, `horizontal-bar`, `line`, `pie`, `doughnut`, `area` and `combo`. Existing `bar` charts retain their vertical orientation. In combo charts, specify a series type of `column` or `line` to control its rendering.
 - For React Native Chart, install a compatible `react-native-svg` version. With Expo, run `npx expo install react-native-svg`.
+
+## Chips
+
+Use Chips to collect free-text tags. Press Enter (Done on mobile) to add the
+trimmed text. Blank entries and exact duplicates are ignored. The × button
+removes a chip. Typing changes the draft, while adding or removing emits the
+updated list. Set `disabled` (`Disabled` in Blazor) to display the current
+chips without allowing changes.
+
+| Framework    | Component   | Bind the list                                |
+| ------------ | ----------- | -------------------------------------------- |
+| React        | `Chips`     | `value={tags} onValueChange={setTags}`       |
+| Angular      | `fui-chips` | `[(value)]="tags"`                           |
+| React Native | `Chips`     | `value={tags} onValueChange={setTags}`       |
+| Blazor       | `FlowChips` | `@bind-Value="tags"` with a `string[]` field |
+
+Set `backgroundColor`, `textColor`, `fontSize`, `placeholder` and
+`placeholderColor` for the field. Set `chipBackgroundColor`, `chipTextColor`,
+`chipCloseIconColor`, `chipBorderRadius` and `chipGap` for the pills. Use
+numbers for radius and gap on React Native, CSS lengths or numbers on React
+and Angular, and CSS length strings with PascalCase parameters on Blazor.
+
+Use `onChange` in React, `(inputChange)` in Angular, `onChangeText` in React
+Native or `OnInput` in Blazor to observe draft typing. Use the platform's
+focus, blur and keyboard callbacks on the text entry.

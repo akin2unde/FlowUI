@@ -26,3 +26,4 @@ export * from "./workflow-stepper";
 export * from "./tree";
 export type { ChartType, ChartData, ChartSeries } from "@akin2unde/flowui-core";
 export * from "./chart";
+export * from "./chips";

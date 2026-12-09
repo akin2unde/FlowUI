@@ -1,0 +1,29 @@
+@namespace FlowUI.Blazor.Forms
+@inherits FlowComponentBase
+<div class="fui-chips-field">
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <label for="@InputId">@Label</label>
+    }
+    <div class="@Classes("fui-control fui-chips")" style="@Styles" data-disabled="@(Disabled ? "true" : null)">
+        @for (var i = 0; i < Value.Length; i++)
+        {
+            var index = i;
+            var chip = Value[index];
+            <span class="fui-chip">
+                <span>@chip</span>
+                @if (!ReadOnly)
+                {
+                    <button type="button" disabled="@Disabled" aria-label="@($"Remove {chip}")" @onclick="() => RemoveAsync(index)">×</button>
+                }
+                @if (!string.IsNullOrEmpty(Name))
+                {
+                    <input type="hidden" name="@Name" value="@chip" disabled="@Disabled" />
+                }
+            </span>
+        }
+        <input @attributes="AdditionalAttributes" @ref="input" id="@InputId" class="fui-chips-input"
+               type="text" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
+               @oninput="InputAsync" @onfocus="OnFocus" @onblur="OnBlur" @onkeydown="OnKeyDown" />
+    </div>
+</div>

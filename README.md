@@ -1,6 +1,6 @@
 # FlowUI
 
-Development version: **1.0.2** across all adapters (not yet published).
+Development version: **1.0.8** across all adapters (not yet published).
 
 FlowUI is a component library for React, Angular, React Native, and Blazor. The JavaScript adapters share a framework-independent TypeScript core. FlowUI.Blazor is a .NET 10 Razor Class Library with its own C# implementation and isolated CSS.
 
@@ -81,6 +81,7 @@ core and stylesheet dependencies first.
 
 ## Try the controls
 
+- Open Chips in the web documentation under Forms or in the React Native and Blazor forms examples. Type a tag and press Enter to add it, or use × to remove it. See the [Chips API](docs/COMPONENT-API.md#chips).
 - Open DateTime in either browser gallery, or Date and time in the native and
   Blazor galleries. Switch between date-only, time-only and combined modes.
   Use local values in `YYYY-MM-DD`, `HH:mm` or `YYYY-MM-DDTHH:mm` format.
@@ -138,7 +139,7 @@ use `--ignore-scripts` for publishing. npm versions cannot be overwritten, so
 publish the new patch versions and then update the consuming application:
 
 ```bash
-npm install @akin2unde/flowui-react@1.0.2
+npm install @akin2unde/flowui-react@1.0.8
 ```
 
 ## React setup

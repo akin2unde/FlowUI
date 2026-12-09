@@ -36,6 +36,7 @@ import {
   Table,
   Tabs,
   TextArea,
+  Chips,
   Timeline,
   Tooltip,
   Tree,
@@ -382,6 +383,12 @@ const componentCatalog = [
     "Searches options while the user types.",
     `<Autocomplete options={options} />`,
   ],
+  [
+    "Forms",
+    "Chips",
+    "Turns typed text into removable chips and binds a list of strings.",
+    `<Chips value={tags} onValueChange={setTags} placeholder="Type a tag and press Enter" />`,
+  ],
   ["Forms", "TextArea", "Captures multiline text.", `<TextArea rows={4} />`],
   [
     "Forms",
@@ -514,6 +521,7 @@ const componentCatalog = [
 export function App() {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [tags, setTags] = useState(["Design", "QA"]);
   const [notes, setNotes] = useState("");
   const [checked, setChecked] = useState(true);
   const [notifications, setNotifications] = useState(true);
@@ -792,6 +800,13 @@ export function App() {
                 value={password}
                 placeholder="Enter password"
                 onChange={(event) => setPassword(event.target.value)}
+              />
+              <Label htmlFor="demo-tags">Tags</Label>
+              <Chips
+                id="demo-tags"
+                value={tags}
+                onValueChange={setTags}
+                placeholder="Type a tag and press Enter"
               />
               <TextArea
                 value={notes}

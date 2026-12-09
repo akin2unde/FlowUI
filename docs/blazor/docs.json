@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.8",
   "published": false,
   "controls": [
     {
@@ -230,6 +230,22 @@
       ],
       "examples": [
         {
+          "markup": "<FlowTable TItem=\"Product\" Items=\"@products.Take(loadedProducts).ToArray()\" Columns=\"columns\" RowKey=\"p => p.Id\"\n                   ShowRowDividers=\"false\" Caption=\"Product inventory\" PageSize=\"0\" ColumnsConfigurable=\"true\" Exportable=\"true\" TotalCount=\"@products.Length\" OnLoadMore=\"LoadProducts\">\n            <LoadMoreTemplate Context=\"footer\">\n                <p role=\"status\">@($\"{footer.LoadedCount} of {footer.TotalCount} products loaded\")</p>\n                @if (footer.HasMore)\n                {\n                    <FlowButton Disabled=\"footer.Loading\" OnClick=\"() => footer.LoadMore()\">Show more products</FlowButton>\n                }\n            </LoadMoreTemplate>\n        </FlowTable>",
+          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class DataDisplayDemo\n{\nprivate readonly FlowAccordionItem[] questions = [new(\"installation\", \"How do I install FlowUI?\"), new(\"themes\", \"Can I customize themes?\")];\n    private IReadOnlyList<string> openQuestions = [\"installation\"];\n    public sealed record Product(int Id, string Name, decimal Price, int Stock);\n    private readonly Product[] products = [new(1, \"Notebook\", 12.50m, 40), new(2, \"Desk lamp\", 35m, 18), new(3, \"Pen set\", 6m, 120), new(4, \"Monitor\", 220m, 10), new(5, \"Keyboard\", 65m, 24), new(6, \"Mouse\", 25m, 42), new(7, \"Cable\", 8m, 70)];\n    private readonly FlowTableColumn<Product>[] columns = [new() { Title = \"Product\", Value = p => p.Name }, new() { Title = \"Price\", Value = p => p.Price }, new() { Title = \"Stock\", Value = p => p.Stock }];\n    private int loadedProducts = 3;\n    private void LoadProducts() => loadedProducts = Math.Min(loadedProducts + 3, products.Length);\n    public sealed record Node(string Id, string Name, Node[] Children);\n    private readonly Node[] nodes = [new(\"catalog\", \"Catalog\", [new(\"products\", \"Products\", [new(\"office\", \"Office\", []), new(\"electronics\", \"Electronics\", [])]), new(\"categories\", \"Categories\", [])]), new(\"settings\", \"Settings\", [new(\"users\", \"Users\", []), new(\"roles\", \"Roles\", [])])];\n    private string? selectedNode;\n    private IReadOnlyList<string> expanded = [\"catalog\"];\n}"
+        },
+        {
+          "markup": "<FlowButton OnClick=\"ToggleReport\">@(showReport ? \"Remove report tab\" : \"Add report tab\")</FlowButton>\n<FlowTabs Items=\"Tabs\" @bind-ActiveKey=\"activeTab\" Label=\"Project sections\">\n    <IconTemplate Context=\"item\">@if (item.Key == \"report\") { <span aria-hidden=\"true\">\u25a4</span> }</IconTemplate>\n    <Content Context=\"key\">@if (key == \"overview\") { <p>Project overview content.</p> } else { <p>@key content.</p> }</Content>\n</FlowTabs>",
+          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class NavigationDemo\n{\nprivate readonly FlowBreadcrumbItem[] breadcrumbs = [new(\"Home\", \"/\"), new(\"Projects\", \"/\"), new(\"Platform\")];\n    private readonly FlowTabItem[] tabs = [new(\"overview\", \"Overview\"), new(\"activity\", \"Activity\"), new(\"settings\", \"Settings\", true)];\n    private string activeTab = \"overview\";\n    private int page = 1;\n    private bool showReport;\n    private IReadOnlyList<FlowTabItem> Tabs => showReport ? [.. tabs, new(\"report\", \"Report\")] : tabs;\n    private void ToggleReport()\n    {\n        showReport = !showReport;\n        activeTab = showReport ? \"report\" : \"overview\";\n    }\n}"
+        },
+        {
+          "markup": "<div class=\"login-stage\">\n    <div class=\"login-card\">\n        <div class=\"login-brand\" aria-hidden=\"true\">F</div>\n        <p class=\"login-eyebrow\">FLOWUI / ACCOUNT ACCESS</p>\n        <h2>Welcome back</h2>\n        <p class=\"login-subtitle\">Sign in to your workspace.</p>\n        <EditForm Model=\"login\" OnValidSubmit=\"SignInAsync\" FormName=\"sample-login\">\n            <DataAnnotationsValidator />\n            <FlowVC Gap=\"1.25rem\">\n                <FlowInput Label=\"Email address\" @bind-Value=\"login.Email\"\n                           Placeholder=\"you@example.com\" AutoComplete=\"username\"\n                           inputmode=\"email\" Required=\"true\" Disabled=\"signingIn\" />\n                <FlowPasswordInput Label=\"Password\" @bind-Value=\"login.Password\"\n                                   Placeholder=\"Enter your password\" AutoComplete=\"current-password\"\n                                   Required=\"true\" Disabled=\"signingIn\" />\n                <FlowCheckbox Label=\"Remember me\" @bind-Value=\"login.RememberMe\" Disabled=\"signingIn\" />\n                <FlowButton Type=\"submit\" Width=\"100%\" Loading=\"signingIn\" LoadingText=\"Signing in\u2026\">Sign in</FlowButton>\n                @if (!string.IsNullOrEmpty(loginStatus)) { <p class=\"login-status\" role=\"status\">@loginStatus</p> }\n            </FlowVC>\n        </EditForm>\n        <p class=\"login-note\">Sample form \u00b7 Use any valid email and a password of at least 8 characters.</p>\n    </div>\n</div>",
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class LoginDemo\n{\n    private readonly LoginModel login = new();\n    private bool signingIn;\n    private string? loginStatus;\n    private async Task SignInAsync()\n    {\n        if (signingIn) return;\n        signingIn = true;\n        loginStatus = null;\n        try\n        {\n            // Replace this delay with your application's authentication service.\n            await Task.Delay(700);\n            loginStatus = $\"Sample sign-in complete. Remember me: {(login.RememberMe ? \"on\" : \"off\")}. No authentication request was sent.\";\n        }\n        finally { signingIn = false; login.Password = null; }\n    }\n    public sealed class LoginModel\n    {\n        [Required, EmailAddress] public string? Email { get; set; }\n        [Required, MinLength(8)] public string? Password { get; set; }\n        public bool RememberMe { get; set; }\n    }\n}"
+        },
+        {
+          "markup": "<EditForm Model=\"model\" OnValidSubmit=\"SubmitAsync\" FormName=\"product-editor\">\n    <DataAnnotationsValidator />\n    <FlowVC>\n        <FlowInput Label=\"Validated name\" @bind-Value=\"model.Name\" Required=\"true\" HelperText=\"Required with at least 3 characters.\" />\n        <FlowNumberInput TValue=\"decimal?\" Label=\"Validated amount\" @bind-Value=\"model.Amount\" Required=\"true\" Min=\"0\" Max=\"1000\" />\n        <FlowCheckbox Label=\"Accept terms\" @bind-Value=\"model.AcceptTerms\" Required=\"true\" />\n        <FlowButton Type=\"submit\">Validate form</FlowButton>\n        <p role=\"status\">@submitStatus</p>\n    </FlowVC>\n</EditForm>",
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+        },
+        {
           "markup": "<FlowButton OnClick=\"() => dialogOpen = true\">Open dialog</FlowButton>\n<FlowDialog @bind-Open=\"dialogOpen\" Title=\"Create a project\">\n    <ChildContent><FlowInput Label=\"Project name\" @bind-Value=\"projectName\" Placeholder=\"Enter a name\" /></ChildContent>\n    <Footer><FlowHC Justify=\"FlowJustify.End\"><FlowButton Variant=\"FlowVariant.Ghost\" OnClick=\"() => dialogOpen = false\">Cancel</FlowButton><FlowButton Disabled=\"string.IsNullOrWhiteSpace(projectName)\" OnClick=\"SaveProject\">Create project</FlowButton></FlowHC></Footer>\n</FlowDialog>\n<p role=\"status\">@projectStatus</p>",
           "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class OverlaysDemo\n{\nprivate bool dialogOpen, drawerOpen, popoverOpen, toastOpen;\n    private string? projectName;\n    private string projectStatus = \"No project created yet.\";\n    private void SaveProject() { projectStatus = $\"Created {projectName} (demo only).\"; dialogOpen = false; }\n}"
         },
@@ -240,22 +256,6 @@
         {
           "markup": "<FlowHC Wrap=\"true\">\n    <FlowButton OnClick=\"() => ShowNotice(FlowToastType.Success)\">Success</FlowButton>\n    <FlowButton OnClick=\"() => ShowNotice(FlowToastType.Info)\">Info</FlowButton>\n    <FlowButton OnClick=\"() => ShowNotice(FlowToastType.Warning)\">Warning</FlowButton>\n    <FlowButton OnClick=\"() => ShowNotice(FlowToastType.Error)\">Long error</FlowButton>\n    <FlowButton OnClick=\"() => ShowNotice(FlowToastType.Decision)\">Decision</FlowButton>\n    <FlowButton OnClick=\"() => ShowNotice(FlowToastType.Decision, true)\">Accept only</FlowButton>\n</FlowHC>\n<FlowToast @key=\"noticeId\" @bind-Open=\"toastOpen\" Title=\"@NoticeTitle\" Type=\"@noticeType\"\n           Details=\"@(noticeType == FlowToastType.Error ? ConflictDetails : null)\"\n           Accept=\"@(noticeType == FlowToastType.Decision ? AcceptNotice : null)\"\n           Cancel=\"@(noticeType == FlowToastType.Decision && !acceptOnly ? CancelNotice : null)\">\n    <p>@NoticeBody</p>\n</FlowToast>\n<p role=\"status\">@noticeResult</p>",
           "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class OverlaysDemo\n{\nprivate bool dialogOpen, drawerOpen, popoverOpen, toastOpen;\n    private string? projectName;\n    private string projectStatus = \"No project created yet.\";\n    private void SaveProject() { projectStatus = $\"Created {projectName} (demo only).\"; dialogOpen = false; }\n}"
-        },
-        {
-          "markup": "<EditForm Model=\"model\" OnValidSubmit=\"SubmitAsync\" FormName=\"product-editor\">\n    <DataAnnotationsValidator />\n    <FlowVC>\n        <FlowInput Label=\"Validated name\" @bind-Value=\"model.Name\" Required=\"true\" HelperText=\"Required with at least 3 characters.\" />\n        <FlowNumberInput TValue=\"decimal?\" Label=\"Validated amount\" @bind-Value=\"model.Amount\" Required=\"true\" Min=\"0\" Max=\"1000\" />\n        <FlowCheckbox Label=\"Accept terms\" @bind-Value=\"model.AcceptTerms\" Required=\"true\" />\n        <FlowButton Type=\"submit\">Validate form</FlowButton>\n        <p role=\"status\">@submitStatus</p>\n    </FlowVC>\n</EditForm>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
-        },
-        {
-          "markup": "<div class=\"login-stage\">\n    <div class=\"login-card\">\n        <div class=\"login-brand\" aria-hidden=\"true\">F</div>\n        <p class=\"login-eyebrow\">FLOWUI / ACCOUNT ACCESS</p>\n        <h2>Welcome back</h2>\n        <p class=\"login-subtitle\">Sign in to your workspace.</p>\n        <EditForm Model=\"login\" OnValidSubmit=\"SignInAsync\" FormName=\"sample-login\">\n            <DataAnnotationsValidator />\n            <FlowVC Gap=\"1.25rem\">\n                <FlowInput Label=\"Email address\" @bind-Value=\"login.Email\"\n                           Placeholder=\"you@example.com\" AutoComplete=\"username\"\n                           inputmode=\"email\" Required=\"true\" Disabled=\"signingIn\" />\n                <FlowPasswordInput Label=\"Password\" @bind-Value=\"login.Password\"\n                                   Placeholder=\"Enter your password\" AutoComplete=\"current-password\"\n                                   Required=\"true\" Disabled=\"signingIn\" />\n                <FlowCheckbox Label=\"Remember me\" @bind-Value=\"login.RememberMe\" Disabled=\"signingIn\" />\n                <FlowButton Type=\"submit\" Width=\"100%\" Loading=\"signingIn\" LoadingText=\"Signing in\u2026\">Sign in</FlowButton>\n                @if (!string.IsNullOrEmpty(loginStatus)) { <p class=\"login-status\" role=\"status\">@loginStatus</p> }\n            </FlowVC>\n        </EditForm>\n        <p class=\"login-note\">Sample form \u00b7 Use any valid email and a password of at least 8 characters.</p>\n    </div>\n</div>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class LoginDemo\n{\n    private readonly LoginModel login = new();\n    private bool signingIn;\n    private string? loginStatus;\n    private async Task SignInAsync()\n    {\n        if (signingIn) return;\n        signingIn = true;\n        loginStatus = null;\n        try\n        {\n            // Replace this delay with your application's authentication service.\n            await Task.Delay(700);\n            loginStatus = $\"Sample sign-in complete. Remember me: {(login.RememberMe ? \"on\" : \"off\")}. No authentication request was sent.\";\n        }\n        finally { signingIn = false; login.Password = null; }\n    }\n    public sealed class LoginModel\n    {\n        [Required, EmailAddress] public string? Email { get; set; }\n        [Required, MinLength(8)] public string? Password { get; set; }\n        public bool RememberMe { get; set; }\n    }\n}"
-        },
-        {
-          "markup": "<FlowButton OnClick=\"ToggleReport\">@(showReport ? \"Remove report tab\" : \"Add report tab\")</FlowButton>\n<FlowTabs Items=\"Tabs\" @bind-ActiveKey=\"activeTab\" Label=\"Project sections\">\n    <IconTemplate Context=\"item\">@if (item.Key == \"report\") { <span aria-hidden=\"true\">\u25a4</span> }</IconTemplate>\n    <Content Context=\"key\">@if (key == \"overview\") { <p>Project overview content.</p> } else { <p>@key content.</p> }</Content>\n</FlowTabs>",
-          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class NavigationDemo\n{\nprivate readonly FlowBreadcrumbItem[] breadcrumbs = [new(\"Home\", \"/\"), new(\"Projects\", \"/\"), new(\"Platform\")];\n    private readonly FlowTabItem[] tabs = [new(\"overview\", \"Overview\"), new(\"activity\", \"Activity\"), new(\"settings\", \"Settings\", true)];\n    private string activeTab = \"overview\";\n    private int page = 1;\n    private bool showReport;\n    private IReadOnlyList<FlowTabItem> Tabs => showReport ? [.. tabs, new(\"report\", \"Report\")] : tabs;\n    private void ToggleReport()\n    {\n        showReport = !showReport;\n        activeTab = showReport ? \"report\" : \"overview\";\n    }\n}"
-        },
-        {
-          "markup": "<FlowTable TItem=\"Product\" Items=\"@products.Take(loadedProducts).ToArray()\" Columns=\"columns\" RowKey=\"p => p.Id\"\n                   Caption=\"Product inventory\" PageSize=\"0\" ColumnsConfigurable=\"true\" Exportable=\"true\" TotalCount=\"@products.Length\" OnLoadMore=\"LoadProducts\">\n            <LoadMoreTemplate Context=\"footer\">\n                <p role=\"status\">@($\"{footer.LoadedCount} of {footer.TotalCount} products loaded\")</p>\n                @if (footer.HasMore)\n                {\n                    <FlowButton Disabled=\"footer.Loading\" OnClick=\"() => footer.LoadMore()\">Show more products</FlowButton>\n                }\n            </LoadMoreTemplate>\n        </FlowTable>",
-          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class DataDisplayDemo\n{\nprivate readonly FlowAccordionItem[] questions = [new(\"installation\", \"How do I install FlowUI?\"), new(\"themes\", \"Can I customize themes?\")];\n    private IReadOnlyList<string> openQuestions = [\"installation\"];\n    public sealed record Product(int Id, string Name, decimal Price, int Stock);\n    private readonly Product[] products = [new(1, \"Notebook\", 12.50m, 40), new(2, \"Desk lamp\", 35m, 18), new(3, \"Pen set\", 6m, 120), new(4, \"Monitor\", 220m, 10), new(5, \"Keyboard\", 65m, 24), new(6, \"Mouse\", 25m, 42), new(7, \"Cable\", 8m, 70)];\n    private readonly FlowTableColumn<Product>[] columns = [new() { Title = \"Product\", Value = p => p.Name }, new() { Title = \"Price\", Value = p => p.Price }, new() { Title = \"Stock\", Value = p => p.Stock }];\n    private int loadedProducts = 3;\n    private void LoadProducts() => loadedProducts = Math.Min(loadedProducts + 3, products.Length);\n    public sealed record Node(string Id, string Name, Node[] Children);\n    private readonly Node[] nodes = [new(\"catalog\", \"Catalog\", [new(\"products\", \"Products\", [new(\"office\", \"Office\", []), new(\"electronics\", \"Electronics\", [])]), new(\"categories\", \"Categories\", [])]), new(\"settings\", \"Settings\", [new(\"users\", \"Users\", []), new(\"roles\", \"Roles\", [])])];\n    private string? selectedNode;\n    private IReadOnlyList<string> expanded = [\"catalog\"];\n}"
         }
       ],
       "sourcePath": "packages/blazor/Foundation/Button/FlowButton.razor"
@@ -1058,12 +1058,8 @@
       ],
       "examples": [
         {
-          "markup": "<FlowButton Variant=\"FlowVariant.Outline\" OnClick=\"() => drawerOpen = true\">Open drawer</FlowButton>\n<FlowDrawer @bind-Open=\"drawerOpen\" Title=\"Project details\" Side=\"FlowDrawerSide.End\">\n    <ChildContent><FlowVC><FlowLabel>Assigned team</FlowLabel><FlowBadge>Platform</FlowBadge><p>A side panel can contain forms or details while retaining the current page.</p></FlowVC></ChildContent>\n    <Footer><FlowButton OnClick=\"() => drawerOpen = false\">Done</FlowButton></Footer>\n</FlowDrawer>",
-          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class OverlaysDemo\n{\nprivate bool dialogOpen, drawerOpen, popoverOpen, toastOpen;\n    private string? projectName;\n    private string projectStatus = \"No project created yet.\";\n    private void SaveProject() { projectStatus = $\"Created {projectName} (demo only).\"; dialogOpen = false; }\n}"
-        },
-        {
-          "markup": "<FlowHC Wrap=\"true\" Align=\"FlowAlign.Center\">\n    <FlowPopover Text=\"Project information\" Label=\"Project information\" @bind-Open=\"popoverOpen\"><FlowVC><strong>Platform project</strong><p>The popover closes with Escape or an outside click.</p></FlowVC></FlowPopover>\n    <FlowTooltip Text=\"Available to keyboard and mouse users\" Location=\"bottom\"><FlowBadge Color=\"FlowColor.Info\">Hover or focus for a hint</FlowBadge></FlowTooltip>\n</FlowHC>",
-          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class OverlaysDemo\n{\nprivate bool dialogOpen, drawerOpen, popoverOpen, toastOpen;\n    private string? projectName;\n    private string projectStatus = \"No project created yet.\";\n    private void SaveProject() { projectStatus = $\"Created {projectName} (demo only).\"; dialogOpen = false; }\n}"
+          "markup": "<div class=\"login-stage\">\n    <div class=\"login-card\">\n        <div class=\"login-brand\" aria-hidden=\"true\">F</div>\n        <p class=\"login-eyebrow\">FLOWUI / ACCOUNT ACCESS</p>\n        <h2>Welcome back</h2>\n        <p class=\"login-subtitle\">Sign in to your workspace.</p>\n        <EditForm Model=\"login\" OnValidSubmit=\"SignInAsync\" FormName=\"sample-login\">\n            <DataAnnotationsValidator />\n            <FlowVC Gap=\"1.25rem\">\n                <FlowInput Label=\"Email address\" @bind-Value=\"login.Email\"\n                           Placeholder=\"you@example.com\" AutoComplete=\"username\"\n                           inputmode=\"email\" Required=\"true\" Disabled=\"signingIn\" />\n                <FlowPasswordInput Label=\"Password\" @bind-Value=\"login.Password\"\n                                   Placeholder=\"Enter your password\" AutoComplete=\"current-password\"\n                                   Required=\"true\" Disabled=\"signingIn\" />\n                <FlowCheckbox Label=\"Remember me\" @bind-Value=\"login.RememberMe\" Disabled=\"signingIn\" />\n                <FlowButton Type=\"submit\" Width=\"100%\" Loading=\"signingIn\" LoadingText=\"Signing in\u2026\">Sign in</FlowButton>\n                @if (!string.IsNullOrEmpty(loginStatus)) { <p class=\"login-status\" role=\"status\">@loginStatus</p> }\n            </FlowVC>\n        </EditForm>\n        <p class=\"login-note\">Sample form \u00b7 Use any valid email and a password of at least 8 characters.</p>\n    </div>\n</div>",
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class LoginDemo\n{\n    private readonly LoginModel login = new();\n    private bool signingIn;\n    private string? loginStatus;\n    private async Task SignInAsync()\n    {\n        if (signingIn) return;\n        signingIn = true;\n        loginStatus = null;\n        try\n        {\n            // Replace this delay with your application's authentication service.\n            await Task.Delay(700);\n            loginStatus = $\"Sample sign-in complete. Remember me: {(login.RememberMe ? \"on\" : \"off\")}. No authentication request was sent.\";\n        }\n        finally { signingIn = false; login.Password = null; }\n    }\n    public sealed class LoginModel\n    {\n        [Required, EmailAddress] public string? Email { get; set; }\n        [Required, MinLength(8)] public string? Password { get; set; }\n        public bool RememberMe { get; set; }\n    }\n}"
         },
         {
           "markup": "<FlowVC>\n    <FlowDropdown Label=\"Department\" Items=\"departments\" ValueSelector=\"i => i.Id\" TextSelector=\"i => i.Name\" DisabledSelector=\"i => i.Disabled\" @bind-Value=\"department\" Searchable=\"true\" Clearable=\"true\" Placeholder=\"Choose a department\" HelperText=\"Arrow keys navigate; Enter selects; Escape closes.\" />\n    <p role=\"status\">Department: @(department ?? \"none\")</p>\n    <FlowDropdown Label=\"Loading departments\" Items=\"Array.Empty<Option>()\" ValueSelector=\"i => i.Id\" TextSelector=\"i => i.Name\" Loading=\"true\" Placeholder=\"Open to see loading feedback\" />\n    <FlowDropdown Label=\"Missing selection\" Items=\"departments\" ValueSelector=\"i => i.Id\" TextSelector=\"i => i.Name\" Value='@(\"removed\")' ReadOnly=\"true\" HelperText=\"A missing value is preserved rather than selecting the first option.\" />\n</FlowVC>",
@@ -1079,23 +1075,27 @@
         },
         {
           "markup": "<FlowVC>\n    <FlowInput Label=\"Product name\" @bind-Value=\"productName\" Placeholder=\"Enter a product name\" MaxLength=\"60\" HelperText=\"Updates as you type.\" />\n    <p role=\"status\">Product: @productName</p>\n    <FlowInput Label=\"Committed on change\" @bind-Value=\"committed\" UpdateOn=\"FlowUpdateOn.Change\" HelperText=\"Leave the field to commit.\" />\n    <p role=\"status\">Committed: @committed</p>\n    <FlowInput Label=\"Read-only reference\" Value=\"SKU-1042\" ReadOnly=\"true\" />\n    <FlowInput Label=\"Disabled input\" Value=\"Unavailable\" Disabled=\"true\" />\n</FlowVC>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         },
         {
           "markup": "<FlowVC>\n    <FlowNumberInput TValue=\"decimal?\" Label=\"Price\" @bind-Value=\"price\" Prefix=\"$\" Min=\"0\" Max=\"1000\" Step=\"0.25m\" DecimalPlaces=\"2\" HelperText=\"Nullable decimal; typed values are validated without clamping.\" />\n    <p role=\"status\">Price: @(price?.ToString(\"0.00\") ?? \"empty\")</p>\n    <FlowNumberInput TValue=\"int\" Label=\"Quantity\" @bind-Value=\"quantity\" Min=\"1\" Max=\"20\" Step=\"1\" />\n    <p role=\"status\">Quantity: @quantity</p>\n</FlowVC>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         },
         {
           "markup": "<FlowVC>\n    <FlowCheckbox Label=\"Accept updates\" @bind-Value=\"acceptUpdates\" HelperText=\"A native checkbox with a separate mixed-state parameter.\" />\n    <FlowCheckbox Label=\"Partly selected\" Value=\"allSelected\" Indeterminate=\"mixed\" ValueChanged=\"SetAll\" />\n    <FlowSwitch Label=\"Email notifications\" @bind-Value=\"notifications\" HelperText=\"The label stays stable when the value changes.\" />\n    <FlowSwitch Label=\"Read-only preference\" Value=\"true\" ReadOnly=\"true\" />\n    <p role=\"status\">Updates: @acceptUpdates \u00b7 Notifications: @notifications</p>\n</FlowVC>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         },
         {
           "markup": "<EditForm Model=\"model\" OnValidSubmit=\"SubmitAsync\" FormName=\"product-editor\">\n    <DataAnnotationsValidator />\n    <FlowVC>\n        <FlowInput Label=\"Validated name\" @bind-Value=\"model.Name\" Required=\"true\" HelperText=\"Required with at least 3 characters.\" />\n        <FlowNumberInput TValue=\"decimal?\" Label=\"Validated amount\" @bind-Value=\"model.Amount\" Required=\"true\" Min=\"0\" Max=\"1000\" />\n        <FlowCheckbox Label=\"Accept terms\" @bind-Value=\"model.AcceptTerms\" Required=\"true\" />\n        <FlowButton Type=\"submit\">Validate form</FlowButton>\n        <p role=\"status\">@submitStatus</p>\n    </FlowVC>\n</EditForm>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         },
         {
-          "markup": "<div class=\"login-stage\">\n    <div class=\"login-card\">\n        <div class=\"login-brand\" aria-hidden=\"true\">F</div>\n        <p class=\"login-eyebrow\">FLOWUI / ACCOUNT ACCESS</p>\n        <h2>Welcome back</h2>\n        <p class=\"login-subtitle\">Sign in to your workspace.</p>\n        <EditForm Model=\"login\" OnValidSubmit=\"SignInAsync\" FormName=\"sample-login\">\n            <DataAnnotationsValidator />\n            <FlowVC Gap=\"1.25rem\">\n                <FlowInput Label=\"Email address\" @bind-Value=\"login.Email\"\n                           Placeholder=\"you@example.com\" AutoComplete=\"username\"\n                           inputmode=\"email\" Required=\"true\" Disabled=\"signingIn\" />\n                <FlowPasswordInput Label=\"Password\" @bind-Value=\"login.Password\"\n                                   Placeholder=\"Enter your password\" AutoComplete=\"current-password\"\n                                   Required=\"true\" Disabled=\"signingIn\" />\n                <FlowCheckbox Label=\"Remember me\" @bind-Value=\"login.RememberMe\" Disabled=\"signingIn\" />\n                <FlowButton Type=\"submit\" Width=\"100%\" Loading=\"signingIn\" LoadingText=\"Signing in\u2026\">Sign in</FlowButton>\n                @if (!string.IsNullOrEmpty(loginStatus)) { <p class=\"login-status\" role=\"status\">@loginStatus</p> }\n            </FlowVC>\n        </EditForm>\n        <p class=\"login-note\">Sample form \u00b7 Use any valid email and a password of at least 8 characters.</p>\n    </div>\n</div>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class LoginDemo\n{\n    private readonly LoginModel login = new();\n    private bool signingIn;\n    private string? loginStatus;\n    private async Task SignInAsync()\n    {\n        if (signingIn) return;\n        signingIn = true;\n        loginStatus = null;\n        try\n        {\n            // Replace this delay with your application's authentication service.\n            await Task.Delay(700);\n            loginStatus = $\"Sample sign-in complete. Remember me: {(login.RememberMe ? \"on\" : \"off\")}. No authentication request was sent.\";\n        }\n        finally { signingIn = false; login.Password = null; }\n    }\n    public sealed class LoginModel\n    {\n        [Required, EmailAddress] public string? Email { get; set; }\n        [Required, MinLength(8)] public string? Password { get; set; }\n        public bool RememberMe { get; set; }\n    }\n}"
+          "markup": "<FlowButton Variant=\"FlowVariant.Outline\" OnClick=\"() => drawerOpen = true\">Open drawer</FlowButton>\n<FlowDrawer @bind-Open=\"drawerOpen\" Title=\"Project details\" Side=\"FlowDrawerSide.End\">\n    <ChildContent><FlowVC><FlowLabel>Assigned team</FlowLabel><FlowBadge>Platform</FlowBadge><p>A side panel can contain forms or details while retaining the current page.</p></FlowVC></ChildContent>\n    <Footer><FlowButton OnClick=\"() => drawerOpen = false\">Done</FlowButton></Footer>\n</FlowDrawer>",
+          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class OverlaysDemo\n{\nprivate bool dialogOpen, drawerOpen, popoverOpen, toastOpen;\n    private string? projectName;\n    private string projectStatus = \"No project created yet.\";\n    private void SaveProject() { projectStatus = $\"Created {projectName} (demo only).\"; dialogOpen = false; }\n}"
+        },
+        {
+          "markup": "<FlowHC Wrap=\"true\" Align=\"FlowAlign.Center\">\n    <FlowPopover Text=\"Project information\" Label=\"Project information\" @bind-Open=\"popoverOpen\"><FlowVC><strong>Platform project</strong><p>The popover closes with Escape or an outside click.</p></FlowVC></FlowPopover>\n    <FlowTooltip Text=\"Available to keyboard and mouse users\" Location=\"bottom\"><FlowBadge Color=\"FlowColor.Info\">Hover or focus for a hint</FlowBadge></FlowTooltip>\n</FlowHC>",
+          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class OverlaysDemo\n{\nprivate bool dialogOpen, drawerOpen, popoverOpen, toastOpen;\n    private string? projectName;\n    private string projectStatus = \"No project created yet.\";\n    private void SaveProject() { projectStatus = $\"Created {projectName} (demo only).\"; dialogOpen = false; }\n}"
         }
       ],
       "sourcePath": "packages/blazor/Foundation/VC/FlowVC.razor"
@@ -1214,7 +1214,7 @@
       "examples": [
         {
           "markup": "<FlowAutocomplete Items=\"suggestions\" @bind-Value=\"productQuery\" Label=\"Product\" Placeholder=\"Search products\" />",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         }
       ],
       "sourcePath": "packages/blazor/Forms/Autocomplete/FlowAutocomplete.razor"
@@ -1356,19 +1356,174 @@
       ],
       "examples": [
         {
+          "markup": "<div class=\"login-stage\">\n    <div class=\"login-card\">\n        <div class=\"login-brand\" aria-hidden=\"true\">F</div>\n        <p class=\"login-eyebrow\">FLOWUI / ACCOUNT ACCESS</p>\n        <h2>Welcome back</h2>\n        <p class=\"login-subtitle\">Sign in to your workspace.</p>\n        <EditForm Model=\"login\" OnValidSubmit=\"SignInAsync\" FormName=\"sample-login\">\n            <DataAnnotationsValidator />\n            <FlowVC Gap=\"1.25rem\">\n                <FlowInput Label=\"Email address\" @bind-Value=\"login.Email\"\n                           Placeholder=\"you@example.com\" AutoComplete=\"username\"\n                           inputmode=\"email\" Required=\"true\" Disabled=\"signingIn\" />\n                <FlowPasswordInput Label=\"Password\" @bind-Value=\"login.Password\"\n                                   Placeholder=\"Enter your password\" AutoComplete=\"current-password\"\n                                   Required=\"true\" Disabled=\"signingIn\" />\n                <FlowCheckbox Label=\"Remember me\" @bind-Value=\"login.RememberMe\" Disabled=\"signingIn\" />\n                <FlowButton Type=\"submit\" Width=\"100%\" Loading=\"signingIn\" LoadingText=\"Signing in\u2026\">Sign in</FlowButton>\n                @if (!string.IsNullOrEmpty(loginStatus)) { <p class=\"login-status\" role=\"status\">@loginStatus</p> }\n            </FlowVC>\n        </EditForm>\n        <p class=\"login-note\">Sample form \u00b7 Use any valid email and a password of at least 8 characters.</p>\n    </div>\n</div>",
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class LoginDemo\n{\n    private readonly LoginModel login = new();\n    private bool signingIn;\n    private string? loginStatus;\n    private async Task SignInAsync()\n    {\n        if (signingIn) return;\n        signingIn = true;\n        loginStatus = null;\n        try\n        {\n            // Replace this delay with your application's authentication service.\n            await Task.Delay(700);\n            loginStatus = $\"Sample sign-in complete. Remember me: {(login.RememberMe ? \"on\" : \"off\")}. No authentication request was sent.\";\n        }\n        finally { signingIn = false; login.Password = null; }\n    }\n    public sealed class LoginModel\n    {\n        [Required, EmailAddress] public string? Email { get; set; }\n        [Required, MinLength(8)] public string? Password { get; set; }\n        public bool RememberMe { get; set; }\n    }\n}"
+        },
+        {
           "markup": "<FlowVC>\n    <FlowCheckbox Label=\"Accept updates\" @bind-Value=\"acceptUpdates\" HelperText=\"A native checkbox with a separate mixed-state parameter.\" />\n    <FlowCheckbox Label=\"Partly selected\" Value=\"allSelected\" Indeterminate=\"mixed\" ValueChanged=\"SetAll\" />\n    <FlowSwitch Label=\"Email notifications\" @bind-Value=\"notifications\" HelperText=\"The label stays stable when the value changes.\" />\n    <FlowSwitch Label=\"Read-only preference\" Value=\"true\" ReadOnly=\"true\" />\n    <p role=\"status\">Updates: @acceptUpdates \u00b7 Notifications: @notifications</p>\n</FlowVC>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         },
         {
           "markup": "<EditForm Model=\"model\" OnValidSubmit=\"SubmitAsync\" FormName=\"product-editor\">\n    <DataAnnotationsValidator />\n    <FlowVC>\n        <FlowInput Label=\"Validated name\" @bind-Value=\"model.Name\" Required=\"true\" HelperText=\"Required with at least 3 characters.\" />\n        <FlowNumberInput TValue=\"decimal?\" Label=\"Validated amount\" @bind-Value=\"model.Amount\" Required=\"true\" Min=\"0\" Max=\"1000\" />\n        <FlowCheckbox Label=\"Accept terms\" @bind-Value=\"model.AcceptTerms\" Required=\"true\" />\n        <FlowButton Type=\"submit\">Validate form</FlowButton>\n        <p role=\"status\">@submitStatus</p>\n    </FlowVC>\n</EditForm>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
-        },
-        {
-          "markup": "<div class=\"login-stage\">\n    <div class=\"login-card\">\n        <div class=\"login-brand\" aria-hidden=\"true\">F</div>\n        <p class=\"login-eyebrow\">FLOWUI / ACCOUNT ACCESS</p>\n        <h2>Welcome back</h2>\n        <p class=\"login-subtitle\">Sign in to your workspace.</p>\n        <EditForm Model=\"login\" OnValidSubmit=\"SignInAsync\" FormName=\"sample-login\">\n            <DataAnnotationsValidator />\n            <FlowVC Gap=\"1.25rem\">\n                <FlowInput Label=\"Email address\" @bind-Value=\"login.Email\"\n                           Placeholder=\"you@example.com\" AutoComplete=\"username\"\n                           inputmode=\"email\" Required=\"true\" Disabled=\"signingIn\" />\n                <FlowPasswordInput Label=\"Password\" @bind-Value=\"login.Password\"\n                                   Placeholder=\"Enter your password\" AutoComplete=\"current-password\"\n                                   Required=\"true\" Disabled=\"signingIn\" />\n                <FlowCheckbox Label=\"Remember me\" @bind-Value=\"login.RememberMe\" Disabled=\"signingIn\" />\n                <FlowButton Type=\"submit\" Width=\"100%\" Loading=\"signingIn\" LoadingText=\"Signing in\u2026\">Sign in</FlowButton>\n                @if (!string.IsNullOrEmpty(loginStatus)) { <p class=\"login-status\" role=\"status\">@loginStatus</p> }\n            </FlowVC>\n        </EditForm>\n        <p class=\"login-note\">Sample form \u00b7 Use any valid email and a password of at least 8 characters.</p>\n    </div>\n</div>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class LoginDemo\n{\n    private readonly LoginModel login = new();\n    private bool signingIn;\n    private string? loginStatus;\n    private async Task SignInAsync()\n    {\n        if (signingIn) return;\n        signingIn = true;\n        loginStatus = null;\n        try\n        {\n            // Replace this delay with your application's authentication service.\n            await Task.Delay(700);\n            loginStatus = $\"Sample sign-in complete. Remember me: {(login.RememberMe ? \"on\" : \"off\")}. No authentication request was sent.\";\n        }\n        finally { signingIn = false; login.Password = null; }\n    }\n    public sealed class LoginModel\n    {\n        [Required, EmailAddress] public string? Email { get; set; }\n        [Required, MinLength(8)] public string? Password { get; set; }\n        public bool RememberMe { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         }
       ],
       "sourcePath": "packages/blazor/Forms/Checkbox/FlowCheckbox.razor"
+    },
+    {
+      "name": "FlowChips",
+      "category": "Forms",
+      "description": "Turns typed text into removable chips and binds a string array. Press Enter to add a chip.",
+      "namespace": "FlowUI.Blazor.Forms",
+      "parameters": [
+        {
+          "name": "Id",
+          "type": "string?"
+        },
+        {
+          "name": "Class",
+          "type": "string?"
+        },
+        {
+          "name": "Style",
+          "type": "string?"
+        },
+        {
+          "name": "FocusStyle",
+          "type": "string?"
+        },
+        {
+          "name": "Width",
+          "type": "string?"
+        },
+        {
+          "name": "Height",
+          "type": "string?"
+        },
+        {
+          "name": "MaxWidth",
+          "type": "string?"
+        },
+        {
+          "name": "Padding",
+          "type": "string?"
+        },
+        {
+          "name": "Margin",
+          "type": "string?"
+        },
+        {
+          "name": "BackgroundColor",
+          "type": "string?"
+        },
+        {
+          "name": "IconColor",
+          "type": "string?"
+        },
+        {
+          "name": "PlaceholderColor",
+          "type": "string?"
+        },
+        {
+          "name": "PanelBackgroundColor",
+          "type": "string?"
+        },
+        {
+          "name": "PanelTextColor",
+          "type": "string?"
+        },
+        {
+          "name": "TextColor",
+          "type": "string?"
+        },
+        {
+          "name": "CornerRadius",
+          "type": "string?"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?"
+        },
+        {
+          "name": "AdditionalAttributes",
+          "type": "IReadOnlyDictionary<string, object>?"
+        },
+        {
+          "name": "Value",
+          "type": "string[]"
+        },
+        {
+          "name": "ValueChanged",
+          "type": "EventCallback<string[]>"
+        },
+        {
+          "name": "Label",
+          "type": "string?"
+        },
+        {
+          "name": "Placeholder",
+          "type": "string?"
+        },
+        {
+          "name": "Name",
+          "type": "string?"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool"
+        },
+        {
+          "name": "ReadOnly",
+          "type": "bool"
+        },
+        {
+          "name": "FontSize",
+          "type": "string?"
+        },
+        {
+          "name": "ChipBackgroundColor",
+          "type": "string?"
+        },
+        {
+          "name": "ChipTextColor",
+          "type": "string?"
+        },
+        {
+          "name": "ChipCloseIconColor",
+          "type": "string?"
+        },
+        {
+          "name": "ChipBorderRadius",
+          "type": "string?"
+        },
+        {
+          "name": "ChipGap",
+          "type": "string?"
+        },
+        {
+          "name": "OnInput",
+          "type": "EventCallback<string>"
+        },
+        {
+          "name": "OnFocus",
+          "type": "EventCallback<FocusEventArgs>"
+        },
+        {
+          "name": "OnBlur",
+          "type": "EventCallback<FocusEventArgs>"
+        },
+        {
+          "name": "OnKeyDown",
+          "type": "EventCallback<KeyboardEventArgs>"
+        }
+      ],
+      "examples": [
+        {
+          "markup": "<FlowChips Label=\"Tags\" @bind-Value=\"tags\" Placeholder=\"Type a tag and press Enter\" />\n        <FlowChips Label=\"Disabled tags\" Value=\"tags\" Disabled=\"true\" />",
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+        }
+      ],
+      "sourcePath": "packages/blazor/Forms/Chips/FlowChips.razor"
     },
     {
       "name": "FlowDateTime",
@@ -1480,7 +1635,7 @@
       "examples": [
         {
           "markup": "<label>Mode\n            <select @bind=\"dateMode\">\n                <option value=\"@FlowDateTimeMode.DateTime\">Date and time</option>\n                <option value=\"@FlowDateTimeMode.Date\">Date only</option>\n                <option value=\"@FlowDateTimeMode.Time\">Time only</option>\n            </select>\n        </label>\n        <FlowDateTime Mode=\"dateMode\" Value=\"@(dateValues[dateMode])\" ValueChanged=\"SetDate\" />",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         }
       ],
       "sourcePath": "packages/blazor/Forms/DateTime/FlowDateTime.razor"
@@ -1650,20 +1805,20 @@
       ],
       "examples": [
         {
-          "markup": "<FlowButton OnClick=\"() => dialogOpen = true\">Open dialog</FlowButton>\n<FlowDialog @bind-Open=\"dialogOpen\" Title=\"Create a project\">\n    <ChildContent><FlowInput Label=\"Project name\" @bind-Value=\"projectName\" Placeholder=\"Enter a name\" /></ChildContent>\n    <Footer><FlowHC Justify=\"FlowJustify.End\"><FlowButton Variant=\"FlowVariant.Ghost\" OnClick=\"() => dialogOpen = false\">Cancel</FlowButton><FlowButton Disabled=\"string.IsNullOrWhiteSpace(projectName)\" OnClick=\"SaveProject\">Create project</FlowButton></FlowHC></Footer>\n</FlowDialog>\n<p role=\"status\">@projectStatus</p>",
-          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class OverlaysDemo\n{\nprivate bool dialogOpen, drawerOpen, popoverOpen, toastOpen;\n    private string? projectName;\n    private string projectStatus = \"No project created yet.\";\n    private void SaveProject() { projectStatus = $\"Created {projectName} (demo only).\"; dialogOpen = false; }\n}"
+          "markup": "<div class=\"login-stage\">\n    <div class=\"login-card\">\n        <div class=\"login-brand\" aria-hidden=\"true\">F</div>\n        <p class=\"login-eyebrow\">FLOWUI / ACCOUNT ACCESS</p>\n        <h2>Welcome back</h2>\n        <p class=\"login-subtitle\">Sign in to your workspace.</p>\n        <EditForm Model=\"login\" OnValidSubmit=\"SignInAsync\" FormName=\"sample-login\">\n            <DataAnnotationsValidator />\n            <FlowVC Gap=\"1.25rem\">\n                <FlowInput Label=\"Email address\" @bind-Value=\"login.Email\"\n                           Placeholder=\"you@example.com\" AutoComplete=\"username\"\n                           inputmode=\"email\" Required=\"true\" Disabled=\"signingIn\" />\n                <FlowPasswordInput Label=\"Password\" @bind-Value=\"login.Password\"\n                                   Placeholder=\"Enter your password\" AutoComplete=\"current-password\"\n                                   Required=\"true\" Disabled=\"signingIn\" />\n                <FlowCheckbox Label=\"Remember me\" @bind-Value=\"login.RememberMe\" Disabled=\"signingIn\" />\n                <FlowButton Type=\"submit\" Width=\"100%\" Loading=\"signingIn\" LoadingText=\"Signing in\u2026\">Sign in</FlowButton>\n                @if (!string.IsNullOrEmpty(loginStatus)) { <p class=\"login-status\" role=\"status\">@loginStatus</p> }\n            </FlowVC>\n        </EditForm>\n        <p class=\"login-note\">Sample form \u00b7 Use any valid email and a password of at least 8 characters.</p>\n    </div>\n</div>",
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class LoginDemo\n{\n    private readonly LoginModel login = new();\n    private bool signingIn;\n    private string? loginStatus;\n    private async Task SignInAsync()\n    {\n        if (signingIn) return;\n        signingIn = true;\n        loginStatus = null;\n        try\n        {\n            // Replace this delay with your application's authentication service.\n            await Task.Delay(700);\n            loginStatus = $\"Sample sign-in complete. Remember me: {(login.RememberMe ? \"on\" : \"off\")}. No authentication request was sent.\";\n        }\n        finally { signingIn = false; login.Password = null; }\n    }\n    public sealed class LoginModel\n    {\n        [Required, EmailAddress] public string? Email { get; set; }\n        [Required, MinLength(8)] public string? Password { get; set; }\n        public bool RememberMe { get; set; }\n    }\n}"
         },
         {
           "markup": "<FlowVC>\n    <FlowInput Label=\"Product name\" @bind-Value=\"productName\" Placeholder=\"Enter a product name\" MaxLength=\"60\" HelperText=\"Updates as you type.\" />\n    <p role=\"status\">Product: @productName</p>\n    <FlowInput Label=\"Committed on change\" @bind-Value=\"committed\" UpdateOn=\"FlowUpdateOn.Change\" HelperText=\"Leave the field to commit.\" />\n    <p role=\"status\">Committed: @committed</p>\n    <FlowInput Label=\"Read-only reference\" Value=\"SKU-1042\" ReadOnly=\"true\" />\n    <FlowInput Label=\"Disabled input\" Value=\"Unavailable\" Disabled=\"true\" />\n</FlowVC>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         },
         {
           "markup": "<EditForm Model=\"model\" OnValidSubmit=\"SubmitAsync\" FormName=\"product-editor\">\n    <DataAnnotationsValidator />\n    <FlowVC>\n        <FlowInput Label=\"Validated name\" @bind-Value=\"model.Name\" Required=\"true\" HelperText=\"Required with at least 3 characters.\" />\n        <FlowNumberInput TValue=\"decimal?\" Label=\"Validated amount\" @bind-Value=\"model.Amount\" Required=\"true\" Min=\"0\" Max=\"1000\" />\n        <FlowCheckbox Label=\"Accept terms\" @bind-Value=\"model.AcceptTerms\" Required=\"true\" />\n        <FlowButton Type=\"submit\">Validate form</FlowButton>\n        <p role=\"status\">@submitStatus</p>\n    </FlowVC>\n</EditForm>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         },
         {
-          "markup": "<div class=\"login-stage\">\n    <div class=\"login-card\">\n        <div class=\"login-brand\" aria-hidden=\"true\">F</div>\n        <p class=\"login-eyebrow\">FLOWUI / ACCOUNT ACCESS</p>\n        <h2>Welcome back</h2>\n        <p class=\"login-subtitle\">Sign in to your workspace.</p>\n        <EditForm Model=\"login\" OnValidSubmit=\"SignInAsync\" FormName=\"sample-login\">\n            <DataAnnotationsValidator />\n            <FlowVC Gap=\"1.25rem\">\n                <FlowInput Label=\"Email address\" @bind-Value=\"login.Email\"\n                           Placeholder=\"you@example.com\" AutoComplete=\"username\"\n                           inputmode=\"email\" Required=\"true\" Disabled=\"signingIn\" />\n                <FlowPasswordInput Label=\"Password\" @bind-Value=\"login.Password\"\n                                   Placeholder=\"Enter your password\" AutoComplete=\"current-password\"\n                                   Required=\"true\" Disabled=\"signingIn\" />\n                <FlowCheckbox Label=\"Remember me\" @bind-Value=\"login.RememberMe\" Disabled=\"signingIn\" />\n                <FlowButton Type=\"submit\" Width=\"100%\" Loading=\"signingIn\" LoadingText=\"Signing in\u2026\">Sign in</FlowButton>\n                @if (!string.IsNullOrEmpty(loginStatus)) { <p class=\"login-status\" role=\"status\">@loginStatus</p> }\n            </FlowVC>\n        </EditForm>\n        <p class=\"login-note\">Sample form \u00b7 Use any valid email and a password of at least 8 characters.</p>\n    </div>\n</div>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class LoginDemo\n{\n    private readonly LoginModel login = new();\n    private bool signingIn;\n    private string? loginStatus;\n    private async Task SignInAsync()\n    {\n        if (signingIn) return;\n        signingIn = true;\n        loginStatus = null;\n        try\n        {\n            // Replace this delay with your application's authentication service.\n            await Task.Delay(700);\n            loginStatus = $\"Sample sign-in complete. Remember me: {(login.RememberMe ? \"on\" : \"off\")}. No authentication request was sent.\";\n        }\n        finally { signingIn = false; login.Password = null; }\n    }\n    public sealed class LoginModel\n    {\n        [Required, EmailAddress] public string? Email { get; set; }\n        [Required, MinLength(8)] public string? Password { get; set; }\n        public bool RememberMe { get; set; }\n    }\n}"
+          "markup": "<FlowButton OnClick=\"() => dialogOpen = true\">Open dialog</FlowButton>\n<FlowDialog @bind-Open=\"dialogOpen\" Title=\"Create a project\">\n    <ChildContent><FlowInput Label=\"Project name\" @bind-Value=\"projectName\" Placeholder=\"Enter a name\" /></ChildContent>\n    <Footer><FlowHC Justify=\"FlowJustify.End\"><FlowButton Variant=\"FlowVariant.Ghost\" OnClick=\"() => dialogOpen = false\">Cancel</FlowButton><FlowButton Disabled=\"string.IsNullOrWhiteSpace(projectName)\" OnClick=\"SaveProject\">Create project</FlowButton></FlowHC></Footer>\n</FlowDialog>\n<p role=\"status\">@projectStatus</p>",
+          "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class OverlaysDemo\n{\nprivate bool dialogOpen, drawerOpen, popoverOpen, toastOpen;\n    private string? projectName;\n    private string projectStatus = \"No project created yet.\";\n    private void SaveProject() { projectStatus = $\"Created {projectName} (demo only).\"; dialogOpen = false; }\n}"
         }
       ],
       "sourcePath": "packages/blazor/Forms/Input/FlowInput.razor"
@@ -1838,11 +1993,11 @@
       "examples": [
         {
           "markup": "<FlowVC>\n    <FlowNumberInput TValue=\"decimal?\" Label=\"Price\" @bind-Value=\"price\" Prefix=\"$\" Min=\"0\" Max=\"1000\" Step=\"0.25m\" DecimalPlaces=\"2\" HelperText=\"Nullable decimal; typed values are validated without clamping.\" />\n    <p role=\"status\">Price: @(price?.ToString(\"0.00\") ?? \"empty\")</p>\n    <FlowNumberInput TValue=\"int\" Label=\"Quantity\" @bind-Value=\"quantity\" Min=\"1\" Max=\"20\" Step=\"1\" />\n    <p role=\"status\">Quantity: @quantity</p>\n</FlowVC>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         },
         {
           "markup": "<EditForm Model=\"model\" OnValidSubmit=\"SubmitAsync\" FormName=\"product-editor\">\n    <DataAnnotationsValidator />\n    <FlowVC>\n        <FlowInput Label=\"Validated name\" @bind-Value=\"model.Name\" Required=\"true\" HelperText=\"Required with at least 3 characters.\" />\n        <FlowNumberInput TValue=\"decimal?\" Label=\"Validated amount\" @bind-Value=\"model.Amount\" Required=\"true\" Min=\"0\" Max=\"1000\" />\n        <FlowCheckbox Label=\"Accept terms\" @bind-Value=\"model.AcceptTerms\" Required=\"true\" />\n        <FlowButton Type=\"submit\">Validate form</FlowButton>\n        <p role=\"status\">@submitStatus</p>\n    </FlowVC>\n</EditForm>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         }
       ],
       "sourcePath": "packages/blazor/Forms/NumberInput/FlowNumberInput.razor"
@@ -2020,12 +2175,12 @@
       ],
       "examples": [
         {
-          "markup": "<FlowPasswordInput Label=\"Password\" @bind-Value=\"password\" AutoComplete=\"new-password\" HelperText=\"Use the eye button to reveal or hide. The sample never displays your password elsewhere.\" />",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
-        },
-        {
           "markup": "<div class=\"login-stage\">\n    <div class=\"login-card\">\n        <div class=\"login-brand\" aria-hidden=\"true\">F</div>\n        <p class=\"login-eyebrow\">FLOWUI / ACCOUNT ACCESS</p>\n        <h2>Welcome back</h2>\n        <p class=\"login-subtitle\">Sign in to your workspace.</p>\n        <EditForm Model=\"login\" OnValidSubmit=\"SignInAsync\" FormName=\"sample-login\">\n            <DataAnnotationsValidator />\n            <FlowVC Gap=\"1.25rem\">\n                <FlowInput Label=\"Email address\" @bind-Value=\"login.Email\"\n                           Placeholder=\"you@example.com\" AutoComplete=\"username\"\n                           inputmode=\"email\" Required=\"true\" Disabled=\"signingIn\" />\n                <FlowPasswordInput Label=\"Password\" @bind-Value=\"login.Password\"\n                                   Placeholder=\"Enter your password\" AutoComplete=\"current-password\"\n                                   Required=\"true\" Disabled=\"signingIn\" />\n                <FlowCheckbox Label=\"Remember me\" @bind-Value=\"login.RememberMe\" Disabled=\"signingIn\" />\n                <FlowButton Type=\"submit\" Width=\"100%\" Loading=\"signingIn\" LoadingText=\"Signing in\u2026\">Sign in</FlowButton>\n                @if (!string.IsNullOrEmpty(loginStatus)) { <p class=\"login-status\" role=\"status\">@loginStatus</p> }\n            </FlowVC>\n        </EditForm>\n        <p class=\"login-note\">Sample form \u00b7 Use any valid email and a password of at least 8 characters.</p>\n    </div>\n</div>",
           "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class LoginDemo\n{\n    private readonly LoginModel login = new();\n    private bool signingIn;\n    private string? loginStatus;\n    private async Task SignInAsync()\n    {\n        if (signingIn) return;\n        signingIn = true;\n        loginStatus = null;\n        try\n        {\n            // Replace this delay with your application's authentication service.\n            await Task.Delay(700);\n            loginStatus = $\"Sample sign-in complete. Remember me: {(login.RememberMe ? \"on\" : \"off\")}. No authentication request was sent.\";\n        }\n        finally { signingIn = false; login.Password = null; }\n    }\n    public sealed class LoginModel\n    {\n        [Required, EmailAddress] public string? Email { get; set; }\n        [Required, MinLength(8)] public string? Password { get; set; }\n        public bool RememberMe { get; set; }\n    }\n}"
+        },
+        {
+          "markup": "<FlowPasswordInput Label=\"Password\" @bind-Value=\"password\" AutoComplete=\"new-password\" HelperText=\"Use the eye button to reveal or hide. The sample never displays your password elsewhere.\" />",
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         }
       ],
       "sourcePath": "packages/blazor/Forms/PasswordInput/FlowPasswordInput.razor"
@@ -2164,7 +2319,7 @@
       "examples": [
         {
           "markup": "<FlowVC>\n    <FlowCheckbox Label=\"Accept updates\" @bind-Value=\"acceptUpdates\" HelperText=\"A native checkbox with a separate mixed-state parameter.\" />\n    <FlowCheckbox Label=\"Partly selected\" Value=\"allSelected\" Indeterminate=\"mixed\" ValueChanged=\"SetAll\" />\n    <FlowSwitch Label=\"Email notifications\" @bind-Value=\"notifications\" HelperText=\"The label stays stable when the value changes.\" />\n    <FlowSwitch Label=\"Read-only preference\" Value=\"true\" ReadOnly=\"true\" />\n    <p role=\"status\">Updates: @acceptUpdates \u00b7 Notifications: @notifications</p>\n</FlowVC>",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         }
       ],
       "sourcePath": "packages/blazor/Forms/Switch/FlowSwitch.razor"
@@ -2351,7 +2506,7 @@
       "examples": [
         {
           "markup": "<FlowTextArea Label=\"Description\" @bind-Value=\"description\" Rows=\"3\" AutoGrow=\"true\" MaxHeight=\"12rem\" MaxLength=\"240\" ShowCharacterCount=\"true\" Resize=\"FlowResize.Vertical\" HelperText=\"Enter preserves new lines; the field grows with your text.\" />",
-          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
+          "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         }
       ],
       "sourcePath": "packages/blazor/Forms/TextArea/FlowTextArea.razor"
@@ -3858,6 +4013,149 @@
       "sourcePath": "packages/blazor/Navigation/Tabs/FlowTabs.razor"
     },
     {
+      "name": "FlowWorkflowStepper",
+      "category": "Navigation",
+      "description": "Displays workflow stages and available actions.",
+      "namespace": "FlowUI.Blazor.Navigation",
+      "parameters": [
+        {
+          "name": "Id",
+          "type": "string?"
+        },
+        {
+          "name": "Class",
+          "type": "string?"
+        },
+        {
+          "name": "Style",
+          "type": "string?"
+        },
+        {
+          "name": "FocusStyle",
+          "type": "string?"
+        },
+        {
+          "name": "Width",
+          "type": "string?"
+        },
+        {
+          "name": "Height",
+          "type": "string?"
+        },
+        {
+          "name": "MaxWidth",
+          "type": "string?"
+        },
+        {
+          "name": "Padding",
+          "type": "string?"
+        },
+        {
+          "name": "Margin",
+          "type": "string?"
+        },
+        {
+          "name": "BackgroundColor",
+          "type": "string?"
+        },
+        {
+          "name": "IconColor",
+          "type": "string?"
+        },
+        {
+          "name": "PlaceholderColor",
+          "type": "string?"
+        },
+        {
+          "name": "PanelBackgroundColor",
+          "type": "string?"
+        },
+        {
+          "name": "PanelTextColor",
+          "type": "string?"
+        },
+        {
+          "name": "TextColor",
+          "type": "string?"
+        },
+        {
+          "name": "CornerRadius",
+          "type": "string?"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?"
+        },
+        {
+          "name": "AdditionalAttributes",
+          "type": "IReadOnlyDictionary<string, object>?"
+        },
+        {
+          "name": "Stages",
+          "type": "IReadOnlyList<FlowStage>"
+        },
+        {
+          "name": "Direction",
+          "type": "string"
+        },
+        {
+          "name": "LabelPosition",
+          "type": "string"
+        },
+        {
+          "name": "LineColor",
+          "type": "string?"
+        },
+        {
+          "name": "StageTextStyle",
+          "type": "FlowTextStyle?"
+        },
+        {
+          "name": "CompletedStyle",
+          "type": "FlowStageStyle?"
+        },
+        {
+          "name": "CurrentStyle",
+          "type": "FlowStageStyle?"
+        },
+        {
+          "name": "DisabledStyle",
+          "type": "FlowStageStyle?"
+        },
+        {
+          "name": "ActionMenuStyle",
+          "type": "FlowActionMenuStyle?"
+        },
+        {
+          "name": "ActionItemStyle",
+          "type": "FlowActionItemStyle?"
+        },
+        {
+          "name": "ChevronStyle",
+          "type": "FlowIconStyle?"
+        },
+        {
+          "name": "CheckmarkStyle",
+          "type": "FlowIconStyle?"
+        },
+        {
+          "name": "OnStageClick",
+          "type": "EventCallback<FlowStage>"
+        },
+        {
+          "name": "OnActionChange",
+          "type": "EventCallback<FlowActionChange>"
+        }
+      ],
+      "examples": [
+        {
+          "markup": "var theme = FlowThemeDefinition.Default with\n{\n    Name = \"Sample Palette\",\n    Light = FlowThemeDefinition.Default.Light with\n    { Primary = \"#047857\", TextColor = \"#172554\" },\n    Dark = FlowThemeDefinition.Default.Dark with\n    { Primary = \"#34d399\", TextColor = \"#f8fafc\" }\n};\n\n<FlowThemeProvider Theme=\"theme\" Mode=\"FlowThemeMode.System\">\n    <FlowButton>Uses this sample palette</FlowButton>\n</FlowThemeProvider>",
+          "code": ""
+        }
+      ],
+      "sourcePath": "packages/blazor/Navigation/WorkflowStepper/FlowWorkflowStepper.razor"
+    },
+    {
       "name": "FlowAccordion",
       "category": "DataDisplay",
       "description": "Expandable keyed sections in single or multiple-open mode.",
@@ -3963,6 +4261,117 @@
         }
       ],
       "sourcePath": "packages/blazor/DataDisplay/Accordion/FlowAccordion.razor"
+    },
+    {
+      "name": "FlowChart",
+      "category": "DataDisplay",
+      "description": "Displays chart data in the Blazor gallery.",
+      "namespace": "FlowUI.Blazor.DataDisplay",
+      "parameters": [
+        {
+          "name": "Id",
+          "type": "string?"
+        },
+        {
+          "name": "Class",
+          "type": "string?"
+        },
+        {
+          "name": "Style",
+          "type": "string?"
+        },
+        {
+          "name": "FocusStyle",
+          "type": "string?"
+        },
+        {
+          "name": "Width",
+          "type": "string?"
+        },
+        {
+          "name": "Height",
+          "type": "string?"
+        },
+        {
+          "name": "MaxWidth",
+          "type": "string?"
+        },
+        {
+          "name": "Padding",
+          "type": "string?"
+        },
+        {
+          "name": "Margin",
+          "type": "string?"
+        },
+        {
+          "name": "BackgroundColor",
+          "type": "string?"
+        },
+        {
+          "name": "IconColor",
+          "type": "string?"
+        },
+        {
+          "name": "PlaceholderColor",
+          "type": "string?"
+        },
+        {
+          "name": "PanelBackgroundColor",
+          "type": "string?"
+        },
+        {
+          "name": "PanelTextColor",
+          "type": "string?"
+        },
+        {
+          "name": "TextColor",
+          "type": "string?"
+        },
+        {
+          "name": "CornerRadius",
+          "type": "string?"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?"
+        },
+        {
+          "name": "AdditionalAttributes",
+          "type": "IReadOnlyDictionary<string, object>?"
+        },
+        {
+          "name": "Type",
+          "type": "string"
+        },
+        {
+          "name": "Labels",
+          "type": "IReadOnlyList<string>"
+        },
+        {
+          "name": "Series",
+          "type": "IReadOnlyList<FlowChartSeries>"
+        },
+        {
+          "name": "ChartHeight",
+          "type": "int"
+        },
+        {
+          "name": "ShowValues",
+          "type": "bool"
+        },
+        {
+          "name": "ShowLegend",
+          "type": "bool"
+        }
+      ],
+      "examples": [
+        {
+          "markup": "var theme = FlowThemeDefinition.Default with\n{\n    Name = \"Sample Palette\",\n    Light = FlowThemeDefinition.Default.Light with\n    { Primary = \"#047857\", TextColor = \"#172554\" },\n    Dark = FlowThemeDefinition.Default.Dark with\n    { Primary = \"#34d399\", TextColor = \"#f8fafc\" }\n};\n\n<FlowThemeProvider Theme=\"theme\" Mode=\"FlowThemeMode.System\">\n    <FlowButton>Uses this sample palette</FlowButton>\n</FlowThemeProvider>",
+          "code": ""
+        }
+      ],
+      "sourcePath": "packages/blazor/DataDisplay/Chart/FlowChart.razor"
     },
     {
       "name": "FlowTable",
@@ -4095,6 +4504,10 @@
           "type": "bool"
         },
         {
+          "name": "ShowRowDividers",
+          "type": "bool"
+        },
+        {
           "name": "Exportable",
           "type": "bool"
         },
@@ -4133,7 +4546,7 @@
       ],
       "examples": [
         {
-          "markup": "<FlowTable TItem=\"Product\" Items=\"@products.Take(loadedProducts).ToArray()\" Columns=\"columns\" RowKey=\"p => p.Id\"\n                   Caption=\"Product inventory\" PageSize=\"0\" ColumnsConfigurable=\"true\" Exportable=\"true\" TotalCount=\"@products.Length\" OnLoadMore=\"LoadProducts\">\n            <LoadMoreTemplate Context=\"footer\">\n                <p role=\"status\">@($\"{footer.LoadedCount} of {footer.TotalCount} products loaded\")</p>\n                @if (footer.HasMore)\n                {\n                    <FlowButton Disabled=\"footer.Loading\" OnClick=\"() => footer.LoadMore()\">Show more products</FlowButton>\n                }\n            </LoadMoreTemplate>\n        </FlowTable>",
+          "markup": "<FlowTable TItem=\"Product\" Items=\"@products.Take(loadedProducts).ToArray()\" Columns=\"columns\" RowKey=\"p => p.Id\"\n                   ShowRowDividers=\"false\" Caption=\"Product inventory\" PageSize=\"0\" ColumnsConfigurable=\"true\" Exportable=\"true\" TotalCount=\"@products.Length\" OnLoadMore=\"LoadProducts\">\n            <LoadMoreTemplate Context=\"footer\">\n                <p role=\"status\">@($\"{footer.LoadedCount} of {footer.TotalCount} products loaded\")</p>\n                @if (footer.HasMore)\n                {\n                    <FlowButton Disabled=\"footer.Loading\" OnClick=\"() => footer.LoadMore()\">Show more products</FlowButton>\n                }\n            </LoadMoreTemplate>\n        </FlowTable>",
           "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class DataDisplayDemo\n{\nprivate readonly FlowAccordionItem[] questions = [new(\"installation\", \"How do I install FlowUI?\"), new(\"themes\", \"Can I customize themes?\")];\n    private IReadOnlyList<string> openQuestions = [\"installation\"];\n    public sealed record Product(int Id, string Name, decimal Price, int Stock);\n    private readonly Product[] products = [new(1, \"Notebook\", 12.50m, 40), new(2, \"Desk lamp\", 35m, 18), new(3, \"Pen set\", 6m, 120), new(4, \"Monitor\", 220m, 10), new(5, \"Keyboard\", 65m, 24), new(6, \"Mouse\", 25m, 42), new(7, \"Cable\", 8m, 70)];\n    private readonly FlowTableColumn<Product>[] columns = [new() { Title = \"Product\", Value = p => p.Name }, new() { Title = \"Price\", Value = p => p.Price }, new() { Title = \"Stock\", Value = p => p.Stock }];\n    private int loadedProducts = 3;\n    private void LoadProducts() => loadedProducts = Math.Min(loadedProducts + 3, products.Length);\n    public sealed record Node(string Id, string Name, Node[] Children);\n    private readonly Node[] nodes = [new(\"catalog\", \"Catalog\", [new(\"products\", \"Products\", [new(\"office\", \"Office\", []), new(\"electronics\", \"Electronics\", [])]), new(\"categories\", \"Categories\", [])]), new(\"settings\", \"Settings\", [new(\"users\", \"Users\", []), new(\"roles\", \"Roles\", [])])];\n    private string? selectedNode;\n    private IReadOnlyList<string> expanded = [\"catalog\"];\n}"
         }
       ],
@@ -4254,6 +4667,26 @@
           "type": "RenderFragment<TNode>?"
         },
         {
+          "name": "IconSelector",
+          "type": "Func<TNode, string?>?"
+        },
+        {
+          "name": "CanCheck",
+          "type": "Func<TNode, bool>?"
+        },
+        {
+          "name": "ShowCheckboxes",
+          "type": "bool"
+        },
+        {
+          "name": "CheckedValues",
+          "type": "IReadOnlyList<TValue>?"
+        },
+        {
+          "name": "CheckedValuesChanged",
+          "type": "EventCallback<IReadOnlyList<TValue>>"
+        },
+        {
           "name": "Label",
           "type": "string"
         },
@@ -4264,7 +4697,7 @@
       ],
       "examples": [
         {
-          "markup": "<FlowTree Items=\"nodes\" ValueSelector=\"n => n.Id\" TextSelector=\"n => n.Name\" ChildrenSelector=\"n => n.Children\"\n          @bind-Value=\"selectedNode\" @bind-ExpandedValues=\"expanded\" Label=\"Project folders\" />\n<p role=\"status\">Selected node: @(selectedNode ?? \"none\")</p>",
+          "markup": "<FlowTree Items=\"nodes\" ValueSelector=\"n => n.Id\" TextSelector=\"n => n.Name\" ChildrenSelector=\"n => n.Children\"\n          ShowCheckboxes=\"true\" @bind-Value=\"selectedNode\" @bind-ExpandedValues=\"expanded\" Label=\"Project folders\" />\n<p role=\"status\">Selected node: @(selectedNode ?? \"none\")</p>",
           "code": "using FlowUI.Blazor.Styling;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class DataDisplayDemo\n{\nprivate readonly FlowAccordionItem[] questions = [new(\"installation\", \"How do I install FlowUI?\"), new(\"themes\", \"Can I customize themes?\")];\n    private IReadOnlyList<string> openQuestions = [\"installation\"];\n    public sealed record Product(int Id, string Name, decimal Price, int Stock);\n    private readonly Product[] products = [new(1, \"Notebook\", 12.50m, 40), new(2, \"Desk lamp\", 35m, 18), new(3, \"Pen set\", 6m, 120), new(4, \"Monitor\", 220m, 10), new(5, \"Keyboard\", 65m, 24), new(6, \"Mouse\", 25m, 42), new(7, \"Cable\", 8m, 70)];\n    private readonly FlowTableColumn<Product>[] columns = [new() { Title = \"Product\", Value = p => p.Name }, new() { Title = \"Price\", Value = p => p.Price }, new() { Title = \"Stock\", Value = p => p.Stock }];\n    private int loadedProducts = 3;\n    private void LoadProducts() => loadedProducts = Math.Min(loadedProducts + 3, products.Length);\n    public sealed record Node(string Id, string Name, Node[] Children);\n    private readonly Node[] nodes = [new(\"catalog\", \"Catalog\", [new(\"products\", \"Products\", [new(\"office\", \"Office\", []), new(\"electronics\", \"Electronics\", [])]), new(\"categories\", \"Categories\", [])]), new(\"settings\", \"Settings\", [new(\"users\", \"Users\", []), new(\"roles\", \"Roles\", [])])];\n    private string? selectedNode;\n    private IReadOnlyList<string> expanded = [\"catalog\"];\n}"
         }
       ],

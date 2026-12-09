@@ -83,6 +83,16 @@
     </fui-card>
 
     <section class="fui-guide-grid">
+      <fui-card>
+        <fui-vc gap="sm">
+          <label for="demo-tags">Tags</label>
+          <fui-chips
+            id="demo-tags"
+            [(value)]="tags"
+            placeholder="Type a tag and press Enter"
+          />
+        </fui-vc>
+      </fui-card>
       <article class="fui-demo-card fui-control-guide">
         <fui-vc gap="sm">
           <fui-label fontSize="lg" fontWeight="bold">Input — integer</fui-label>

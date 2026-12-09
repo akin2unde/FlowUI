@@ -1,6 +1,6 @@
 # Blazor controls in this archive
 
-32 controls. Each has its own Razor template, C# code-behind and isolated CSS.
+35 controls. Each has its own Razor template, C# code-behind and isolated CSS.
 
 ## Foundation
 
@@ -21,6 +21,7 @@
 - `FlowCheckbox`
 - `FlowDateTime`
 - `FlowInput`
+- `FlowChips`
 - `FlowNumberInput`
 - `FlowPasswordInput`
 - `FlowSwitch`

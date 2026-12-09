@@ -5,6 +5,7 @@ public partial class FormsDemo
     private string? productName = "Sample product";
     private string? committed = "Initial value";
     private string? password;
+    private string[] tags = ["Design", "QA"];
     private string? description = "A short product description.";
     private decimal? price = 12.50m;
     private int quantity = 1;
@@ -34,6 +35,10 @@ public partial class FormsDemo
         """;
     private const string Example1 = """
         <FlowPasswordInput Label="Password" @bind-Value="password" AutoComplete="new-password" HelperText="Use the eye button to reveal or hide. The sample never displays your password elsewhere." />
+        """;
+    private const string ChipsExample = """
+        <FlowChips Label="Tags" @bind-Value="tags" Placeholder="Type a tag and press Enter" />
+        <FlowChips Label="Disabled tags" Value="tags" Disabled="true" />
         """;
     private const string Example2 = """
         <FlowTextArea Label="Description" @bind-Value="description" Rows="3" AutoGrow="true" MaxHeight="12rem" MaxLength="240" ShowCharacterCount="true" Resize="FlowResize.Vertical" HelperText="Enter preserves new lines; the field grows with your text." />
@@ -75,6 +80,7 @@ public partial class FormsDemo
             private string? productName = "Sample product";
             private string? committed = "Initial value";
             private string? password;
+            private string[] tags = ["Design", "QA"];
             private string? description = "A short product description.";
             private decimal? price = 12.50m;
             private int quantity = 1;

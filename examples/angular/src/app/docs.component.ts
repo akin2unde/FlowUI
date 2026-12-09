@@ -47,6 +47,7 @@ import {
   FlowTableComponent,
   FlowTabsComponent,
   FlowTextAreaComponent,
+  FlowChipsComponent,
   FlowTimelineComponent,
   FlowTooltipComponent,
   FlowTreeComponent,
@@ -117,6 +118,7 @@ import { createTheme, themeToCSS } from "@akin2unde/flowui-core";
     FlowTableComponent,
     FlowTabsComponent,
     FlowTextAreaComponent,
+    FlowChipsComponent,
     FlowTimelineComponent,
     FlowTooltipComponent,
     FlowTreeComponent,
@@ -161,6 +163,7 @@ export class DocsComponent extends AppComponent {
     datetime: "2026-10-10T09:30",
   };
   placement: "top" | "right" | "bottom" | "left" = "top";
+  tags = ["Design", "QA"];
   breadcrumbDepth = 3;
   reportTab = false;
   activeTab = "details";

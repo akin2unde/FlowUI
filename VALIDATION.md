@@ -1,12 +1,7 @@
-# Validation for FlowUI 1.0.2
+# Validation for FlowUI 1.0.8
 
-- Core, React, Angular and React Native packages build successfully.
-- All JavaScript adapter type checks pass.
-- React and Angular production examples build; React Native example type-checks.
-- Core: 26 tests passed. React: 19 tests passed. React Native: 5 tests passed. Angular: 4 tests passed. Packaging: 4 tests passed.
-- npm tarball entry-point checks pass for core, React, Angular and React Native, including the generated Angular distribution.
-- Formatting checks pass.
-- Blazor source, examples, scoped styles and generated documentation are updated. The .NET SDK is unavailable in this environment, so the Blazor build has not been verified here. Run `dotnet build FlowUI.Blazor.slnx` with .NET 10 before release.
-- Packages have not been published.
-
-See `docs/CONTROL-CUSTOMIZATION.md` for usage and platform-specific behaviour.
+- Core, React, Angular and React Native packages built successfully.
+- React and Angular documentation apps built for production. The React Native example passed type checking.
+- All JavaScript adapter tests passed. Core 28, React 24, Angular 4, React Native 6, packaging 4.
+- Package tarball entry points passed verification for all four npm packages.
+- Blazor static documentation regenerated successfully, and the JavaScript Enter and disabled behavior passed a DOM smoke test. The .NET 10 SDK was unavailable, so run `dotnet build FlowUI.Blazor.slnx` to verify the Blazor compilation.

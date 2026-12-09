@@ -119,3 +119,31 @@ export function protectReadOnly(root, readonly) {
     readonlyFields.set(root, key);
   }
 }
+
+const chipsListeners = new WeakMap();
+
+export function connectChips(input, receiver) {
+  disconnectChips(input);
+  const commit = (event) => {
+    if (
+      event.key !== "Enter" ||
+      event.isComposing ||
+      event.defaultPrevented ||
+      input.disabled ||
+      input.readOnly
+    )
+      return;
+    event.preventDefault();
+    const draft = input.value;
+    input.value = "";
+    receiver.invokeMethodAsync("CommitChipAsync", draft).catch(() => {});
+  };
+  input.addEventListener("keydown", commit);
+  chipsListeners.set(input, commit);
+}
+
+export function disconnectChips(input) {
+  const listener = chipsListeners.get(input);
+  if (listener) input.removeEventListener("keydown", listener);
+  chipsListeners.delete(input);
+}

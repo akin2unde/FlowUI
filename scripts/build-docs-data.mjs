@@ -175,6 +175,8 @@ const nativeExamples = {
     '<Input value={value} onChangeText={setValue} min={1} max={100} keyboardType="numeric" onValidationChange={(valid, message) => setError(message)} />',
   PasswordInput:
     "<PasswordInput value={password} onChangeText={setPassword} />",
+  Chips:
+    '<Chips accessibilityLabel="Tags" value={tags} onValueChange={setTags} placeholder="Type a tag and press Enter" />',
   TextArea: "<TextArea value={notes} onChangeText={setNotes} />",
   Dropdown:
     "<Select items={options} value={code} clearable\n  onClear={() => setCode(undefined)} onValueChange={setCode} />",
@@ -191,6 +193,14 @@ const simpleReactExamples = {
 
 export function ButtonExample() {
   return <Button text="Save changes" onClick={() => alert("Saved")} />;
+}`,
+  Chips: `import { useState } from "react";
+import { Chips } from "@akin2unde/flowui-react";
+
+export function ChipsExample() {
+  const [tags, setTags] = useState(["Design", "QA"]);
+  return <Chips aria-label="Tags" value={tags} onValueChange={setTags}
+    placeholder="Type a tag and press Enter" chipBorderRadius={8} chipGap={6} />;
 }`,
   Input: `import { useState } from "react";
 import { Input, Label, VStack } from "@akin2unde/flowui-react";

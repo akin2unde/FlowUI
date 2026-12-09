@@ -440,6 +440,10 @@ These adapters belong in separate entry points and are not part of the base bund
 - Inputs retain the underlying React Native input props.
 - Add `accessibilityLabel` when visible content does not clearly describe an icon-only action.
 
+## Chips
+
+See the [Chips binding and styling reference](COMPONENT-API.md#chips).
+
 ## AsyncLabel
 
 See [AsyncLabel usage and backend integration](./ASYNC-LABEL.md) for shared batching, inline loading indicators, provider setup and cache controls.

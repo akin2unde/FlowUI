@@ -223,6 +223,13 @@
                   (valueChange)="password = $event"
                 />
               }
+              @case ("Chips") {
+                <fui-chips
+                  ariaLabel="Tags"
+                  [(value)]="tags"
+                  placeholder="Type a tag and press Enter"
+                />
+              }
               @case ("TextArea") {
                 <fui-textarea
                   [value]="notes"
