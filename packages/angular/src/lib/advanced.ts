@@ -1,4 +1,9 @@
 import {
+  calendarMonth,
+  calendarMonthOptions,
+  calendarYearOptions,
+  moveCalendarMonth,
+  type CalendarView,
   createNotificationTimer,
   notificationDuration,
   type NotificationAction,
@@ -167,32 +172,88 @@ import { FlowIconComponent } from "./primitives";
         <div class="fui-calendar-header">
           <button
             type="button"
-            aria-label="Previous month"
+            [attr.aria-label]="
+              calendarView === 'days'
+                ? 'Previous month'
+                : calendarView === 'months'
+                  ? 'Previous year'
+                  : 'Previous years'
+            "
             (click)="moveMonth(-1)"
           >
             <fui-icon icon="fa-solid fa-chevron-left" />
           </button>
-          <strong>{{ monthLabel }}</strong>
-          <button type="button" aria-label="Next month" (click)="moveMonth(1)">
+          <div class="fui-calendar-caption">
+            <button
+              type="button"
+              aria-label="Choose month"
+              [attr.aria-pressed]="calendarView === 'months'"
+              (click)="toggleView('months')"
+            >
+              {{ monthLabel }} <fui-icon icon="fa-solid fa-chevron-down" />
+            </button>
+            <button
+              type="button"
+              aria-label="Choose year"
+              [attr.aria-pressed]="calendarView === 'years'"
+              (click)="toggleView('years')"
+            >
+              {{ month.getFullYear() }}
+              <fui-icon icon="fa-solid fa-chevron-down" />
+            </button>
+          </div>
+          <button
+            type="button"
+            [attr.aria-label]="
+              calendarView === 'days'
+                ? 'Next month'
+                : calendarView === 'months'
+                  ? 'Next year'
+                  : 'Next years'
+            "
+            (click)="moveMonth(1)"
+          >
             <fui-icon icon="fa-solid fa-chevron-right" />
           </button>
         </div>
-        <div class="fui-calendar-grid fui-calendar-weekdays">
-          <span *ngFor="let weekday of weekdays">{{ weekday }}</span>
-        </div>
-        <div class="fui-calendar-grid">
+        <div *ngIf="calendarView === 'months'" class="fui-calendar-options">
           <button
-            *ngFor="let day of days"
+            *ngFor="let option of monthOptions"
             type="button"
-            [attr.data-outside]="day.getMonth() !== month.getMonth()"
-            [attr.data-selected]="dateKey(day) === selectedDate"
-            [attr.data-today]="dateKey(day) === dateKey(today)"
-            [disabled]="dayDisabled(day)"
-            (click)="selectDate(dateKey(day))"
+            [attr.aria-pressed]="option.value === month.getMonth()"
+            (click)="chooseMonth(option.value)"
           >
-            {{ day.getDate() }}
+            {{ option.label }}
           </button>
         </div>
+        <div *ngIf="calendarView === 'years'" class="fui-calendar-options">
+          <button
+            *ngFor="let year of yearOptions"
+            type="button"
+            [attr.aria-pressed]="year === month.getFullYear()"
+            (click)="chooseYear(year)"
+          >
+            {{ year }}
+          </button>
+        </div>
+        <ng-container *ngIf="calendarView === 'days'">
+          <div class="fui-calendar-grid fui-calendar-weekdays">
+            <span *ngFor="let weekday of weekdays">{{ weekday }}</span>
+          </div>
+          <div class="fui-calendar-grid">
+            <button
+              *ngFor="let day of days"
+              type="button"
+              [attr.data-outside]="day.getMonth() !== month.getMonth()"
+              [attr.data-selected]="dateKey(day) === selectedDate"
+              [attr.data-today]="dateKey(day) === dateKey(today)"
+              [disabled]="dayDisabled(day)"
+              (click)="selectDate(dateKey(day))"
+            >
+              {{ day.getDate() }}
+            </button>
+          </div>
+        </ng-container>
         <ng-container [ngTemplateOutlet]="footer" />
       </div>
     </div>
@@ -212,6 +273,7 @@ export class FlowDateTimeComponent extends FlowComponentBase {
   @Output() valueChange = new EventEmitter<string>();
   open: "date" | "time" | null = null;
   draftTime = "00:00";
+  calendarView: CalendarView = "days";
   readonly hours = Array.from({ length: 24 }, (_, i) =>
     String(i).padStart(2, "0"),
   );
@@ -235,12 +297,14 @@ export class FlowDateTimeComponent extends FlowComponentBase {
   get monthLabel(): string {
     return this.month.toLocaleDateString(undefined, {
       month: "long",
-      year: "numeric",
     });
   }
 
   get days(): Date[] {
-    const first = new Date(this.month.getFullYear(), this.month.getMonth(), 1);
+    const first = calendarMonth(
+      this.month.getFullYear(),
+      this.month.getMonth(),
+    );
     const start = new Date(first);
     start.setDate(1 - first.getDay());
     return Array.from({ length: 42 }, (_, index) => {
@@ -251,10 +315,11 @@ export class FlowDateTimeComponent extends FlowComponentBase {
   }
 
   dateKey(date: Date): string {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   }
 
   dayDisabled(date: Date): boolean {
+    if (date.getFullYear() < 1 || date.getFullYear() > 9999) return true;
     const key = this.dateKey(date);
     return Boolean(
       (this.min && key < this.min.split("T")[0]) ||
@@ -294,18 +359,36 @@ export class FlowDateTimeComponent extends FlowComponentBase {
     this.open = this.open === "time" ? null : "time";
   }
 
+  get monthOptions() {
+    return calendarMonthOptions(this.month.getFullYear());
+  }
+  get yearOptions() {
+    return calendarYearOptions(this.month.getFullYear());
+  }
+
+  toggleView(view: CalendarView): void {
+    this.calendarView = this.calendarView === view ? "days" : view;
+  }
+
+  chooseMonth(month: number): void {
+    this.month = calendarMonth(this.month.getFullYear(), month);
+    this.calendarView = "days";
+  }
+
+  chooseYear(year: number): void {
+    this.month = calendarMonth(year, this.month.getMonth());
+    this.calendarView = "days";
+  }
+
   moveMonth(amount: number): void {
-    this.month = new Date(
-      this.month.getFullYear(),
-      this.month.getMonth() + amount,
-      1,
-    );
+    this.month = moveCalendarMonth(this.month, this.calendarView, amount);
   }
 
   toggleCalendar(): void {
+    this.calendarView = "days";
     if (this.open !== "date" && this.selectedDate) {
       const selected = new Date(`${this.selectedDate}T12:00`);
-      this.month = new Date(selected.getFullYear(), selected.getMonth(), 1);
+      this.month = calendarMonth(selected.getFullYear(), selected.getMonth());
     }
     this.open = this.open === "date" ? null : "date";
   }

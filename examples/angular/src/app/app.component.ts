@@ -287,7 +287,7 @@ export class AppComponent {
     [
       "Forms",
       "DateTime",
-      "Captures local date/time without UTC shifting.",
+      "Captures local date/time without UTC shifting. Click the month or year to navigate directly.",
       `<fui-date-time mode="datetime" [(value)]="date" />`,
     ],
     [

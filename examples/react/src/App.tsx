@@ -374,7 +374,7 @@ const componentCatalog = [
   [
     "Forms",
     "DateTime",
-    "Captures a local date, time, or both without UTC shifting.",
+    "Captures local date and time without UTC shifting. Click the month or year to navigate directly.",
     `<DateTime mode="datetime" value={date} onChange={setDate} />`,
   ],
   [

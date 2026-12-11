@@ -1,4 +1,4 @@
-# FlowUI.Blazor — component preview 1.0.8
+# FlowUI.Blazor — component preview 1.0.9
 
 A .NET 10 Razor Class Library added alongside the existing FlowUI npm packages.
 The library has no application render mode, database dependency, or JavaScript
@@ -340,7 +340,7 @@ should have sufficient contrast with their corresponding background colors.
 dotnet pack packages/blazor/FlowUI.Blazor.csproj -c Release -o artifacts/blazor
 ```
 
-Produces a `FlowUI.Blazor.1.0.8.nupkg` with compiled components, static/scoped
+Produces a `FlowUI.Blazor.1.0.9.nupkg` with compiled components, static/scoped
 styles and this README. The .NET package has its own initial version and does
 not change the version of any existing npm package.
 

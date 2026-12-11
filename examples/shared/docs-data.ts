@@ -17709,7 +17709,8 @@ export const componentDocs: ComponentDoc[] = [
   {
     group: "Forms",
     name: "DateTime",
-    description: "Captures a local date, time, or both without UTC shifting.",
+    description:
+      "Captures local date and time without UTC shifting. Click the month or year to navigate directly.",
     code: {
       react:
         'import { useState } from "react";\nimport { DateTime } from "@akin2unde/flowui-react";\n\nexport function DateTimeExample() {\n  const [value, setValue] = useState("2026-10-10T09:30");\n  return <DateTime value={value} onChange={setValue}\n    min="2026-01-01T00:00" max="2026-12-31T23:59"\n    backgroundColor="#faf5ff" textColor="#3b1760" iconColor="#8a16d1" />;\n}',
@@ -19938,6 +19939,16 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "chipBorderColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipCloseBackgroundColor",
+          type: "string",
+          optional: true,
+        },
+        {
           name: "chipBorderRadius",
           type: "CSSLength",
           optional: true,
@@ -20365,6 +20376,16 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "chipBorderColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipCloseBackgroundColor",
+          type: "string",
+          optional: true,
+        },
+        {
           name: "chipBorderRadius",
           type: "CSSLength",
           optional: true,
@@ -20458,6 +20479,16 @@ export const componentDocs: ComponentDoc[] = [
         },
         {
           name: "chipCloseIconColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipBorderColor",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "chipCloseBackgroundColor",
           type: "string",
           optional: true,
         },

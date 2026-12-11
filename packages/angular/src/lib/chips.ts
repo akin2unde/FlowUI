@@ -13,8 +13,11 @@ import { FlowComponentBase } from "./base";
       [hidden]="hidden"
       [attr.data-disabled]="isDisabled ? '' : null"
       [style.--fui-chip-bg]="chipBackgroundColor"
+      [style.--fui-chip-font]="view().style.fontSize"
       [style.--fui-chip-text]="chipTextColor"
       [style.--fui-chip-close]="chipCloseIconColor"
+      [style.--fui-chip-border]="chipBorderColor"
+      [style.--fui-chip-close-bg]="chipCloseBackgroundColor"
       [style.--fui-chip-radius]="length(chipBorderRadius)"
       [style.--fui-chip-gap]="length(chipGap)"
     >
@@ -72,6 +75,8 @@ export class FlowChipsComponent extends FlowComponentBase {
   @Input() chipBackgroundColor?: string;
   @Input() chipTextColor?: string;
   @Input() chipCloseIconColor?: string;
+  @Input() chipBorderColor?: string;
+  @Input() chipCloseBackgroundColor?: string;
   @Input() chipBorderRadius?: CSSLength;
   @Input() chipGap?: CSSLength;
   @Output() valueChange = new EventEmitter<string[]>();

@@ -26,6 +26,7 @@ public partial class FlowDateTime : FlowComponentBase, IAsyncDisposable
     private DotNetObjectReference<FlowDateTime>? receiver;
     private string? picker;
     private DateOnly month = new(Today.Year, Today.Month, 1);
+    private string calendarView = "days";
     private int hour;
     private int minute;
 
@@ -52,6 +53,7 @@ public partial class FlowDateTime : FlowComponentBase, IAsyncDisposable
         if (picker == next) { Close(); return; }
         if (next == "date")
         {
+            calendarView = "days";
             var current = DateValue ?? Today;
             month = new(current.Year, current.Month, 1);
         }
@@ -63,7 +65,33 @@ public partial class FlowDateTime : FlowComponentBase, IAsyncDisposable
         }
         picker = next;
     }
-    private void MoveMonth(int count) => month = month.AddMonths(count);
+    private int FirstYear => (month.Year - 1) / 24 * 24 + 1;
+    private IEnumerable<int> Years => Enumerable.Range(FirstYear, Math.Min(24, 10000 - FirstYear));
+    private void ToggleView(string view) => calendarView = calendarView == view ? "days" : view;
+    private void ChooseMonth(int value)
+    {
+        month = new(month.Year, value, 1);
+        calendarView = "days";
+    }
+    private void ChooseYear(int value)
+    {
+        month = new(value, month.Month, 1);
+        calendarView = "days";
+    }
+    private string NavigationUnit => calendarView == "days" ? "month" : calendarView == "months" ? "year" : "years";
+    private void MoveMonth(int count)
+    {
+        if (calendarView == "days")
+        {
+            var index = Math.Clamp((month.Year - 1) * 12 + month.Month - 1 + count, 0, 9999 * 12 - 1);
+            month = new(index / 12 + 1, index % 12 + 1, 1);
+        }
+        else
+        {
+            var year = Math.Clamp(month.Year + count * (calendarView == "years" ? 24 : 1), 1, 9999);
+            month = new(year, month.Month, 1);
+        }
+    }
     private void Close() => picker = null;
     private void KeyDown(KeyboardEventArgs args) { if (args.Key == "Escape") Close(); }
 

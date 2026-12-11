@@ -20,6 +20,8 @@ public partial class FlowChips : IAsyncDisposable
     [Parameter] public string? ChipBackgroundColor { get; set; }
     [Parameter] public string? ChipTextColor { get; set; }
     [Parameter] public string? ChipCloseIconColor { get; set; }
+    [Parameter] public string? ChipBorderColor { get; set; }
+    [Parameter] public string? ChipCloseBackgroundColor { get; set; }
     [Parameter] public string? ChipBorderRadius { get; set; }
     [Parameter] public string? ChipGap { get; set; }
     [Parameter] public EventCallback<string> OnInput { get; set; }
@@ -35,9 +37,12 @@ public partial class FlowChips : IAsyncDisposable
 
     protected override FlowStyleBuilder BuildStyle() => base.BuildStyle()
         .Add("font-size", FontSize)
+        .Add("--fui-chip-font", FontSize)
         .Add("--fui-chip-bg", ChipBackgroundColor)
         .Add("--fui-chip-text", ChipTextColor)
         .Add("--fui-chip-close", ChipCloseIconColor)
+        .Add("--fui-chip-border", ChipBorderColor)
+        .Add("--fui-chip-close-bg", ChipCloseBackgroundColor)
         .Add("--fui-chip-radius", ChipBorderRadius)
         .Add("--fui-chip-gap", ChipGap);
 

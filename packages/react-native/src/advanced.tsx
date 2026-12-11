@@ -4,6 +4,7 @@ import {
   Modal,
   Platform,
   Share,
+  ScrollView,
   useWindowDimensions,
   type LayoutChangeEvent,
   type View as NativeView,
@@ -11,6 +12,11 @@ import {
   type ViewStyle,
 } from "react-native";
 import {
+  calendarMonth,
+  calendarMonthOptions,
+  calendarYearOptions,
+  moveCalendarMonth,
+  type CalendarView,
   formatLocalDateTime,
   resolveTooltipLocation,
   tableToCsv,
@@ -210,6 +216,7 @@ export function DateTime({
   const [anchor, setAnchor] = useState({ x: 0, y: 0, height: 0 });
   const [measuredHeight, setMeasuredHeight] = useState(0);
   const [month, setMonth] = useState(new Date());
+  const [calendarView, setCalendarView] = useState<CalendarView>("days");
   const [hour, setHour] = useState("00"),
     [minute, setMinute] = useState("00");
   const selectedDate = mode === "time" ? "" : value.split("T")[0];
@@ -247,7 +254,8 @@ export function DateTime({
       const current = selectedDate
         ? new Date(`${selectedDate}T12:00`)
         : new Date();
-      setMonth(new Date(current.getFullYear(), current.getMonth(), 1));
+      setCalendarView("days");
+      setMonth(calendarMonth(current.getFullYear(), current.getMonth()));
     } else {
       setHour(selectedTime.slice(0, 2));
       setMinute(selectedTime.slice(3, 5));
@@ -259,12 +267,13 @@ export function DateTime({
     });
   }
   const width = Math.min(active === "time" ? 224 : 270, window.width - 16);
-  const monthLength = new Date(
+  const monthEnd = new Date(month);
+  monthEnd.setMonth(monthEnd.getMonth() + 1, 0);
+  const monthLength = monthEnd.getDate();
+  const firstDay = calendarMonth(
     month.getFullYear(),
-    month.getMonth() + 1,
-    0,
-  ).getDate();
-  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
+    month.getMonth(),
+  ).getDay();
   const validTime =
     /^\d{1,2}$/.test(hour) &&
     Number(hour) < 24 &&
@@ -369,74 +378,161 @@ export function DateTime({
                 }}
               >
                 <Action
-                  label="Previous month"
+                  label={
+                    calendarView === "days"
+                      ? "Previous month"
+                      : calendarView === "months"
+                        ? "Previous year"
+                        : "Previous years"
+                  }
                   onPress={() =>
-                    setMonth(
-                      new Date(month.getFullYear(), month.getMonth() - 1, 1),
-                    )
+                    setMonth(moveCalendarMonth(month, calendarView, -1))
                   }
                 >
                   ‹
                 </Action>
-                <Text style={{ color: panelTextColor ?? colors.text }}>
-                  {month.toLocaleDateString(undefined, {
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <Action
+                    label="Choose month"
+                    onPress={() =>
+                      setCalendarView(
+                        calendarView === "months" ? "days" : "months",
+                      )
+                    }
+                  >
+                    <Text style={{ color: panelTextColor ?? colors.text }}>
+                      {month.toLocaleDateString(undefined, { month: "long" })} ⌄
+                    </Text>
+                  </Action>
+                  <Action
+                    label="Choose year"
+                    onPress={() =>
+                      setCalendarView(
+                        calendarView === "years" ? "days" : "years",
+                      )
+                    }
+                  >
+                    <Text style={{ color: panelTextColor ?? colors.text }}>
+                      {month.getFullYear()} ⌄
+                    </Text>
+                  </Action>
+                </View>
                 <Action
-                  label="Next month"
+                  label={
+                    calendarView === "days"
+                      ? "Next month"
+                      : calendarView === "months"
+                        ? "Next year"
+                        : "Next years"
+                  }
                   onPress={() =>
-                    setMonth(
-                      new Date(month.getFullYear(), month.getMonth() + 1, 1),
-                    )
+                    setMonth(moveCalendarMonth(month, calendarView, 1))
                   }
                 >
                   ›
                 </Action>
               </View>
-              <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-                {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-                  <View
-                    key={day}
-                    style={{ width: "14.28%", alignItems: "center" }}
-                  >
-                    <Text muted>{day}</Text>
-                  </View>
-                ))}
-                {Array.from({ length: firstDay + monthLength }, (_, index) => {
-                  const day = index - firstDay + 1;
-                  const date = new Date(
-                    month.getFullYear(),
-                    month.getMonth(),
-                    day,
-                  );
-                  return (
-                    <View
-                      key={index}
-                      style={{
-                        width: "14.28%",
-                        alignItems: "center",
-                        borderRadius: 8,
-                        backgroundColor:
-                          day > 0 && dayKey(date) === selectedDate
-                            ? colors.canvas
+              {calendarView !== "days" ? (
+                <ScrollView
+                  style={{
+                    maxHeight: Math.max(80, Math.min(224, window.height - 140)),
+                  }}
+                  contentContainerStyle={{
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  {(calendarView === "months"
+                    ? calendarMonthOptions(month.getFullYear())
+                    : calendarYearOptions(month.getFullYear()).map((year) => ({
+                        value: year,
+                        label: String(year),
+                      }))
+                  ).map(({ value, label }) => {
+                    const selected =
+                      calendarView === "months"
+                        ? value === month.getMonth()
+                        : value === month.getFullYear();
+                    return (
+                      <Pressable
+                        key={value}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                        style={{
+                          width: "33.33%",
+                          padding: 8,
+                          alignItems: "center",
+                          backgroundColor: selected
+                            ? colors.primary
                             : undefined,
-                      }}
-                    >
-                      {day > 0 && (
-                        <Action
-                          label={date.toDateString()}
-                          disabled={!allowed(dateValue(date))}
-                          onPress={() => chooseDate(date)}
+                          borderRadius: 6,
+                        }}
+                        onPress={() => {
+                          setMonth(
+                            calendarView === "months"
+                              ? calendarMonth(month.getFullYear(), value)
+                              : calendarMonth(value, month.getMonth()),
+                          );
+                          setCalendarView("days");
+                        }}
+                      >
+                        <Text
+                          style={{
+                            color: selected
+                              ? colors.primaryText
+                              : (panelTextColor ?? colors.text),
+                          }}
                         >
-                          {String(day)}
-                        </Action>
-                      )}
+                          {label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              ) : (
+                <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
+                    <View
+                      key={day}
+                      style={{ width: "14.28%", alignItems: "center" }}
+                    >
+                      <Text muted>{day}</Text>
                     </View>
-                  );
-                })}
-              </View>
+                  ))}
+                  {Array.from(
+                    { length: firstDay + monthLength },
+                    (_, index) => {
+                      const day = index - firstDay + 1;
+                      const date = new Date(month);
+                      date.setDate(day);
+                      return (
+                        <View
+                          key={index}
+                          style={{
+                            width: "14.28%",
+                            alignItems: "center",
+                            borderRadius: 8,
+                            backgroundColor:
+                              day > 0 && dayKey(date) === selectedDate
+                                ? colors.canvas
+                                : undefined,
+                          }}
+                        >
+                          {day > 0 && (
+                            <Action
+                              label={date.toDateString()}
+                              disabled={!allowed(dateValue(date))}
+                              onPress={() => chooseDate(date)}
+                            >
+                              {String(day)}
+                            </Action>
+                          )}
+                        </View>
+                      );
+                    },
+                  )}
+                </View>
+              )}
             </>
           ) : (
             <View

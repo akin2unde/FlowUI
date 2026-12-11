@@ -1,6 +1,6 @@
 # FlowUI
 
-Development version: **1.0.8** across all adapters (not yet published).
+Development version: **1.0.9** across all adapters (not yet published).
 
 FlowUI is a component library for React, Angular, React Native, and Blazor. The JavaScript adapters share a framework-independent TypeScript core. FlowUI.Blazor is a .NET 10 Razor Class Library with its own C# implementation and isolated CSS.
 
@@ -139,7 +139,7 @@ use `--ignore-scripts` for publishing. npm versions cannot be overwritten, so
 publish the new patch versions and then update the consuming application:
 
 ```bash
-npm install @akin2unde/flowui-react@1.0.8
+npm install @akin2unde/flowui-react@1.0.9
 ```
 
 ## React setup

@@ -5,7 +5,7 @@ import React, {
   useState,
   type PropsWithChildren,
 } from "react";
-import { useColorScheme } from "react-native";
+import { processColor, useColorScheme } from "react-native";
 import type { FieldFocusStyle } from "@akin2unde/flowui-core";
 import type { FlowThemeMode } from "./types";
 
@@ -155,4 +155,11 @@ export function useFlowUITheme(): ThemeContextValue {
     throw new Error("useFlowUITheme must be used inside FlowUIProvider.");
   }
   return value;
+}
+
+/** Translucent primary color shared by selected chips and free-text chips. */
+export function chipTint(color: string, opacity: number): string {
+  const value = processColor(color);
+  if (typeof value !== "number") return color;
+  return `rgba(${(value >>> 16) & 255}, ${(value >>> 8) & 255}, ${value & 255}, ${opacity})`;
 }

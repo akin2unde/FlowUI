@@ -194,10 +194,14 @@ chips without allowing changes.
 
 Set `backgroundColor`, `textColor`, `fontSize`, `placeholder` and
 `placeholderColor` for the field. Set `chipBackgroundColor`, `chipTextColor`,
-`chipCloseIconColor`, `chipBorderRadius` and `chipGap` for the pills. Use
+`chipCloseIconColor`, `chipBorderRadius` and `chipGap` for the pills. Defaults match MultiSelect. Set `chipBorderColor` and `chipCloseBackgroundColor` to override the border and circular close button. Use
 numbers for radius and gap on React Native, CSS lengths or numbers on React
 and Angular, and CSS length strings with PascalCase parameters on Blazor.
 
 Use `onChange` in React, `(inputChange)` in Angular, `onChangeText` in React
 Native or `OnInput` in Blazor to observe draft typing. Use the platform's
 focus, blur and keyboard callbacks on the text entry.
+
+## DateTime month and year navigation
+
+Click the month name to choose any of the 12 months. Click the year to choose from a scrollable grid of years, and use the arrows to page through years. Selecting a month or year navigates the calendar; selecting a day changes the bound value. The date and time modes and existing min/max restrictions continue to apply.

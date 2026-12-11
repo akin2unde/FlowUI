@@ -217,6 +217,9 @@ export function HomeScreen() {
 
         <Card className="gap-4">
           <Text className="text-lg font-bold">Date and time</Text>
+          <Text muted>
+            Choose the month or year directly from the calendar header.
+          </Text>
           <ButtonGroup
             options={dateModes}
             value={dateMode}

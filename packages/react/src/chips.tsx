@@ -27,6 +27,8 @@ export interface ChipsProps
   chipBackgroundColor?: string;
   chipTextColor?: string;
   chipCloseIconColor?: string;
+  chipBorderColor?: string;
+  chipCloseBackgroundColor?: string;
   chipBorderRadius?: CSSLength;
   chipGap?: CSSLength;
 }
@@ -42,6 +44,8 @@ export const Chips = forwardRef<HTMLInputElement, ChipsProps>(function Chips(
     chipBackgroundColor,
     chipTextColor,
     chipCloseIconColor,
+    chipBorderColor,
+    chipCloseBackgroundColor,
     chipBorderRadius,
     chipGap,
     disabled,
@@ -83,8 +87,11 @@ export const Chips = forwardRef<HTMLInputElement, ChipsProps>(function Chips(
         {
           ...style,
           "--fui-chip-bg": chipBackgroundColor,
+          "--fui-chip-font": style?.fontSize,
           "--fui-chip-text": chipTextColor,
           "--fui-chip-close": chipCloseIconColor,
+          "--fui-chip-border": chipBorderColor,
+          "--fui-chip-close-bg": chipCloseBackgroundColor,
           "--fui-chip-radius": length(chipBorderRadius),
           "--fui-chip-gap": length(chipGap),
         } as CSSProperties

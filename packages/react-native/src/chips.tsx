@@ -6,7 +6,7 @@ import {
   type TextInputProps,
 } from "react-native";
 import { Pressable, Text, TextInput, View } from "./nativewind";
-import { useFlowUITheme } from "./theme";
+import { chipTint, useFlowUITheme } from "./theme";
 import type { InputProps } from "./forms";
 
 export interface ChipsProps extends Omit<
@@ -25,6 +25,8 @@ export interface ChipsProps extends Omit<
   chipBackgroundColor?: string;
   chipTextColor?: string;
   chipCloseIconColor?: string;
+  chipBorderColor?: string;
+  chipCloseBackgroundColor?: string;
   chipBorderRadius?: number;
   chipGap?: number;
 }
@@ -45,6 +47,8 @@ export const Chips = forwardRef<NativeTextInput, ChipsProps>(function Chips(
     chipBackgroundColor,
     chipTextColor,
     chipCloseIconColor,
+    chipBorderColor,
+    chipCloseBackgroundColor,
     chipBorderRadius = 999,
     chipGap = 6,
     focusStyle,
@@ -103,19 +107,24 @@ export const Chips = forwardRef<NativeTextInput, ChipsProps>(function Chips(
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: 4,
+            gap: 6,
             maxWidth: "100%",
-            paddingHorizontal: 8,
-            paddingVertical: 2,
+            paddingLeft: 10,
+            paddingRight: 4,
+            paddingVertical: 4,
+            borderWidth: 1,
+            borderColor: chipBorderColor ?? chipTint(colors.primary, 0.28),
             borderRadius: chipBorderRadius,
-            backgroundColor: chipBackgroundColor ?? colors.border,
+            backgroundColor:
+              chipBackgroundColor ?? chipTint(colors.primary, 0.12),
           }}
         >
           <Text
             style={{
               flexShrink: 1,
-              fontSize,
-              color: chipTextColor ?? textColor ?? colors.text,
+              fontSize: fontSize ?? 12,
+              fontWeight: "500",
+              color: chipTextColor ?? colors.primary,
             }}
           >
             {chip}
@@ -126,16 +135,20 @@ export const Chips = forwardRef<NativeTextInput, ChipsProps>(function Chips(
               accessibilityLabel={`Remove ${chip}`}
               disabled={locked}
               hitSlop={6}
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: 12,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: chipCloseBackgroundColor ?? colors.primary,
+              }}
               onPress={() => update(chips.filter((_, i) => i !== index))}
             >
               <Text
                 style={{
-                  fontSize,
-                  color:
-                    chipCloseIconColor ??
-                    chipTextColor ??
-                    textColor ??
-                    colors.text,
+                  fontSize: 16,
+                  color: chipCloseIconColor ?? colors.primaryText,
                 }}
               >
                 ×

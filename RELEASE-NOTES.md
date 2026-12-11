@@ -1,3 +1,8 @@
+# FlowUI 1.0.9
+
+- Chips use themed MultiSelect borders, pill colors and circular close buttons. Chip border and close background colors are independently customizable.
+- DateTime supports direct month and year selection with arrow navigation and existing date/time constraints.
+
 # FlowUI 1.0.8
 
 - Added a Chips input for React, Angular, React Native and Blazor. It binds a list of strings, commits on Enter, and supports removal, disabling and custom styling. Each framework includes an example and documentation.

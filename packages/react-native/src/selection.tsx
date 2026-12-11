@@ -12,7 +12,7 @@ import { Chip } from "./actions";
 import { Checkbox, SearchInput } from "./forms";
 import { Pressable, Text as RNText, View } from "./nativewind";
 import { Text, VStack } from "./primitives";
-import { useFlowUITheme } from "./theme";
+import { chipTint, useFlowUITheme } from "./theme";
 import type { SelectOption } from "./types";
 
 export interface SelectProps<T = unknown> {
@@ -460,6 +460,29 @@ export function MultiSelect<T>({
             <Chip
               key={String(item.value)}
               selected
+              style={{
+                paddingLeft: 10,
+                paddingRight: 4,
+                paddingVertical: 4,
+                gap: 6,
+                backgroundColor: chipTint(colors.primary, 0.12),
+                borderColor: chipTint(colors.primary, 0.28),
+              }}
+              textStyle={{
+                color: colors.primary,
+                fontWeight: "500",
+                fontSize: 12,
+              }}
+              removeStyle={{
+                width: 24,
+                height: 24,
+                marginRight: 0,
+                borderRadius: 12,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: colors.primary,
+              }}
+              removeTextStyle={{ color: colors.primaryText, fontSize: 16 }}
               onRemove={() =>
                 update(value.filter((current) => current !== item.value))
               }

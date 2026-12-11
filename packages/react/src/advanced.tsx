@@ -1,4 +1,9 @@
 import {
+  calendarMonth,
+  calendarMonthOptions,
+  calendarYearOptions,
+  moveCalendarMonth,
+  type CalendarView,
   createNotificationTimer,
   notificationDuration,
   type NotificationAction,
@@ -44,10 +49,10 @@ export interface DateTimeProps extends CoreDateTimeProps {
 }
 
 const dateKey = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 const calendarDays = (month: Date) => {
-  const first = new Date(month.getFullYear(), month.getMonth(), 1);
+  const first = calendarMonth(month.getFullYear(), month.getMonth());
   const start = new Date(first);
   start.setDate(1 - first.getDay());
   return Array.from({ length: 42 }, (_, index) => {
@@ -81,8 +86,9 @@ export function DateTime({
   const root = useRef<HTMLDivElement>(null);
   useDismissableLayer(root, open !== null, () => setOpen(null));
   const [month, setMonth] = useState(
-    new Date(parsed.getFullYear(), parsed.getMonth(), 1),
+    calendarMonth(parsed.getFullYear(), parsed.getMonth()),
   );
+  const [calendarView, setCalendarView] = useState<CalendarView>("days");
   const emitValue = (next: string) => {
     onChange?.(next);
     onValueChange?.(next);
@@ -174,7 +180,8 @@ export function DateTime({
             aria-label="Choose date"
             aria-expanded={active === "date"}
             onClick={() => {
-              setMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+              setCalendarView("days");
+              setMonth(calendarMonth(parsed.getFullYear(), parsed.getMonth()));
               setOpen(active === "date" ? null : "date");
             }}
           >
@@ -273,52 +280,123 @@ export function DateTime({
           <div className="fui-calendar-header">
             <button
               type="button"
-              aria-label="Previous month"
+              aria-label={
+                calendarView === "days"
+                  ? "Previous month"
+                  : calendarView === "months"
+                    ? "Previous year"
+                    : "Previous years"
+              }
               onClick={() =>
-                setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
+                setMonth(moveCalendarMonth(month, calendarView, -1))
               }
             >
               <Icon icon="fa-solid fa-chevron-left" />
             </button>
-            <strong>
-              {month.toLocaleDateString(undefined, {
-                month: "long",
-                year: "numeric",
-              })}
-            </strong>
+            <div className="fui-calendar-caption">
+              <button
+                type="button"
+                aria-label="Choose month"
+                aria-pressed={calendarView === "months"}
+                onClick={() =>
+                  setCalendarView(calendarView === "months" ? "days" : "months")
+                }
+              >
+                {month.toLocaleDateString(undefined, { month: "long" })}{" "}
+                <Icon icon="fa-solid fa-chevron-down" />
+              </button>
+              <button
+                type="button"
+                aria-label="Choose year"
+                aria-pressed={calendarView === "years"}
+                onClick={() =>
+                  setCalendarView(calendarView === "years" ? "days" : "years")
+                }
+              >
+                {month.getFullYear()} <Icon icon="fa-solid fa-chevron-down" />
+              </button>
+            </div>
             <button
               type="button"
-              aria-label="Next month"
+              aria-label={
+                calendarView === "days"
+                  ? "Next month"
+                  : calendarView === "months"
+                    ? "Next year"
+                    : "Next years"
+              }
               onClick={() =>
-                setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
+                setMonth(moveCalendarMonth(month, calendarView, 1))
               }
             >
               <Icon icon="fa-solid fa-chevron-right" />
             </button>
           </div>
-          <div className="fui-calendar-grid fui-calendar-weekdays">
-            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-              <span key={day}>{day}</span>
-            ))}
-          </div>
-          <div className="fui-calendar-grid">
-            {calendarDays(month).map((day) => {
-              const key = dateKey(day);
-              return (
+          {calendarView === "months" ? (
+            <div className="fui-calendar-options">
+              {calendarMonthOptions(month.getFullYear()).map(
+                ({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={value === month.getMonth()}
+                    onClick={() => {
+                      setMonth(calendarMonth(month.getFullYear(), value));
+                      setCalendarView("days");
+                    }}
+                  >
+                    {label}
+                  </button>
+                ),
+              )}
+            </div>
+          ) : calendarView === "years" ? (
+            <div className="fui-calendar-options">
+              {calendarYearOptions(month.getFullYear()).map((year) => (
                 <button
-                  key={key}
+                  key={year}
                   type="button"
-                  data-outside={day.getMonth() !== month.getMonth()}
-                  data-selected={key === selectedDate}
-                  data-today={key === dateKey(new Date())}
-                  disabled={dateDisabled(key)}
-                  onClick={() => selectDate(key)}
+                  aria-pressed={year === month.getFullYear()}
+                  onClick={() => {
+                    setMonth(calendarMonth(year, month.getMonth()));
+                    setCalendarView("days");
+                  }}
                 >
-                  {day.getDate()}
+                  {year}
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="fui-calendar-grid fui-calendar-weekdays">
+                {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
+                  <span key={day}>{day}</span>
+                ))}
+              </div>
+              <div className="fui-calendar-grid">
+                {calendarDays(month).map((day) => {
+                  const key = dateKey(day);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      data-outside={day.getMonth() !== month.getMonth()}
+                      data-selected={key === selectedDate}
+                      data-today={key === dateKey(new Date())}
+                      disabled={
+                        day.getFullYear() < 1 ||
+                        day.getFullYear() > 9999 ||
+                        dateDisabled(key)
+                      }
+                      onClick={() => selectDate(key)}
+                    >
+                      {day.getDate()}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
           {footer}
         </div>
       )}

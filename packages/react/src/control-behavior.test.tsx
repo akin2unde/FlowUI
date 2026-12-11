@@ -200,3 +200,51 @@ it("reports the same date-time value through both change callbacks", async () =>
   expect(onChange).toHaveBeenCalledExactlyOnceWith("00:00");
   expect(onValueChange).toHaveBeenCalledExactlyOnceWith("00:00");
 });
+
+it("navigates directly to a month or year without changing the selected date", async () => {
+  const change = vi.fn();
+  await act(async () =>
+    root.render(
+      <FlowUIProvider>
+        <DateTime
+          mode="date"
+          value="2026-12-11"
+          min="2024-01-10"
+          max="2026-12-31"
+          onValueChange={change}
+        />
+      </FlowUIProvider>,
+    ),
+  );
+  await click('button[aria-label="Choose date"]');
+  await click('button[aria-label="Choose year"]');
+  const choose = async (text: string) => {
+    const button = [
+      ...host.querySelectorAll<HTMLButtonElement>(
+        ".fui-calendar-options button",
+      ),
+    ].find((item) => item.textContent === text)!;
+    await act(async () => button.click());
+  };
+  await choose("2024");
+  await click('button[aria-label="Choose month"]');
+  expect(host.querySelectorAll(".fui-calendar-options button")).toHaveLength(
+    12,
+  );
+  await choose(
+    new Date(2024, 0, 1).toLocaleDateString(undefined, { month: "short" }),
+  );
+  expect(change).not.toHaveBeenCalled();
+  const days = [
+    ...host.querySelectorAll<HTMLButtonElement>(
+      '.fui-calendar-grid button[data-outside="false"]',
+    ),
+  ];
+  expect(days.find((button) => button.textContent === "9")?.disabled).toBe(
+    true,
+  );
+  await act(async () =>
+    days.find((button) => button.textContent === "15")!.click(),
+  );
+  expect(change).toHaveBeenCalledExactlyOnceWith("2024-01-15");
+});

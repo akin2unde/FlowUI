@@ -107,3 +107,25 @@ button:disabled {
   );
   color: var(--fui-panel-text, inherit);
 }
+
+.fui-month-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-weight: 600;
+}
+.fui-month-caption button {
+  padding-inline: 0.25rem;
+  font-size: 0.85rem;
+}
+.fui-calendar-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.fui-calendar-options button[aria-pressed="true"] {
+  background: var(--fui-color-primary, #2563eb);
+  color: var(--fui-color-textInverse, white);
+}

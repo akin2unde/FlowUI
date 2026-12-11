@@ -1,5 +1,5 @@
 {
-  "version": "1.0.8",
+  "version": "1.0.9",
   "published": false,
   "controls": [
     {
@@ -1493,6 +1493,14 @@
           "type": "string?"
         },
         {
+          "name": "ChipBorderColor",
+          "type": "string?"
+        },
+        {
+          "name": "ChipCloseBackgroundColor",
+          "type": "string?"
+        },
+        {
           "name": "ChipBorderRadius",
           "type": "string?"
         },
@@ -1528,7 +1536,7 @@
     {
       "name": "FlowDateTime",
       "category": "Forms",
-      "description": "Compact date-only, time-only and combined local date/time pickers.",
+      "description": "Compact local date and time pickers with direct month and year selection.",
       "namespace": "FlowUI.Blazor.Forms",
       "parameters": [
         {
@@ -1634,7 +1642,7 @@
       ],
       "examples": [
         {
-          "markup": "<label>Mode\n            <select @bind=\"dateMode\">\n                <option value=\"@FlowDateTimeMode.DateTime\">Date and time</option>\n                <option value=\"@FlowDateTimeMode.Date\">Date only</option>\n                <option value=\"@FlowDateTimeMode.Time\">Time only</option>\n            </select>\n        </label>\n        <FlowDateTime Mode=\"dateMode\" Value=\"@(dateValues[dateMode])\" ValueChanged=\"SetDate\" />",
+          "markup": "<p>Choose a month or year directly from the calendar header.</p>\n        <label>Mode\n            <select @bind=\"dateMode\">\n                <option value=\"@FlowDateTimeMode.DateTime\">Date and time</option>\n                <option value=\"@FlowDateTimeMode.Date\">Date only</option>\n                <option value=\"@FlowDateTimeMode.Time\">Time only</option>\n            </select>\n        </label>\n        <FlowDateTime Mode=\"dateMode\" Value=\"@(dateValues[dateMode])\" ValueChanged=\"SetDate\" />",
           "code": "using System.ComponentModel.DataAnnotations;\nnamespace FlowUI.Blazor.Sample.Components.Demos;\npublic partial class FormsDemo\n{\n    private string? productName = \"Sample product\";\n    private string? committed = \"Initial value\";\n    private string? password;\n    private string[] tags = [\"Design\", \"QA\"];\n    private string? description = \"A short product description.\";\n    private decimal? price = 12.50m;\n    private int quantity = 1;\n    private bool acceptUpdates, allSelected, notifications;\n    private bool mixed = true;\n    private void SetAll(bool value) { allSelected = value; mixed = false; }\n    private readonly ProductModel model = new();\n    private string submitStatus = \"Fill in the form and submit.\";\n    private Task SubmitAsync() { submitStatus = \"Valid sample saved (demo only).\"; return Task.CompletedTask; }\n    public sealed class ProductModel\n    {\n        [Required, MinLength(3)] public string? Name { get; set; }\n        [Required, Range(typeof(decimal), \"0\", \"1000\")] public decimal? Amount { get; set; }\n        [Range(typeof(bool), \"true\", \"true\", ErrorMessage = \"Accept the terms to continue.\")]\n        public bool AcceptTerms { get; set; }\n    }\n}"
         }
       ],

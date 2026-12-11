@@ -22,10 +22,34 @@
             @if (picker == "date")
             {
                 <div class="fui-month">
-                    <button type="button" aria-label="Previous month" @onclick="() => MoveMonth(-1)">‹</button>
-                    <strong>@month.ToString("MMMM yyyy")</strong>
-                    <button type="button" aria-label="Next month" @onclick="() => MoveMonth(1)">›</button>
+                    <button type="button" aria-label="@($"Previous {NavigationUnit}")" @onclick="() => MoveMonth(-1)">‹</button>
+                    <div class="fui-month-caption">
+                        <button type="button" aria-label="Choose month" aria-pressed="@(calendarView == "months" ? "true" : "false")" @onclick='() => ToggleView("months")'>@month.ToString("MMMM") ⌄</button>
+                        <button type="button" aria-label="Choose year" aria-pressed="@(calendarView == "years" ? "true" : "false")" @onclick='() => ToggleView("years")'>@month.Year ⌄</button>
+                    </div>
+                    <button type="button" aria-label="@($"Next {NavigationUnit}")" @onclick="() => MoveMonth(1)">›</button>
                 </div>
+                @if (calendarView == "months")
+                {
+                    <div class="fui-calendar-options">
+                        @for (var index = 1; index <= 12; index++)
+                        {
+                            var monthNumber = index;
+                            <button type="button" aria-pressed="@(monthNumber == month.Month ? "true" : "false")" @onclick="() => ChooseMonth(monthNumber)">@CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(monthNumber)</button>
+                        }
+                    </div>
+                }
+                else if (calendarView == "years")
+                {
+                    <div class="fui-calendar-options">
+                        @foreach (var year in Years)
+                        {
+                            <button type="button" aria-pressed="@(year == month.Year ? "true" : "false")" @onclick="() => ChooseYear(year)">@year</button>
+                        }
+                    </div>
+                }
+                else
+                {
                 <div class="fui-days">
                     @foreach (var weekday in Weekdays) { <span aria-hidden="true">@weekday</span> }
                     @for (var blank = 0; blank < (int)month.DayOfWeek; blank++) { <span aria-hidden="true"></span> }
@@ -36,6 +60,7 @@
                                 disabled="@(!Allowed(FormatDate(date)))" @onclick="() => SelectDate(date)">@day</button>
                     }
                 </div>
+                }
             }
             else
             {
