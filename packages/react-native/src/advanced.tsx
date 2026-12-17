@@ -213,7 +213,7 @@ export function DateTime({
   const window = useWindowDimensions();
   const root = useRef<NativeView>(null);
   const [picker, setPicker] = useState<"date" | "time" | null>(null);
-  const [anchor, setAnchor] = useState({ x: 0, y: 0, height: 0 });
+  const [anchor, setAnchor] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const [measuredHeight, setMeasuredHeight] = useState(0);
   const [month, setMonth] = useState(new Date());
   const [calendarView, setCalendarView] = useState<CalendarView>("days");
@@ -260,13 +260,16 @@ export function DateTime({
       setHour(selectedTime.slice(0, 2));
       setMinute(selectedTime.slice(3, 5));
     }
-    root.current?.measureInWindow((x, y, _width, height) => {
-      setAnchor({ x, y, height });
+    root.current?.measureInWindow((x, y, width, height) => {
+      setAnchor({ x, y, width, height });
       setMeasuredHeight(0);
       setPicker(next);
     });
   }
-  const width = Math.min(active === "time" ? 224 : 270, window.width - 16);
+  const width = Math.min(
+    anchor.width || (active === "time" ? 224 : 270),
+    window.width - 16,
+  );
   const monthEnd = new Date(month);
   monthEnd.setMonth(monthEnd.getMonth() + 1, 0);
   const monthLength = monthEnd.getDate();

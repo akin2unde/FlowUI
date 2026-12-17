@@ -15,6 +15,9 @@ export * from "./async-label";
 export * from "./advanced";
 export type {
   FlowStage,
+  FlowStageActivity,
+  FlowStageReassignment,
+  FlowReassignmentRequest,
   FlowAction,
   FlowTextStyle,
   FlowIconStyle,

@@ -39,6 +39,9 @@ export * from "./controls";
 export * from "./async-label";
 export type {
   FlowStage,
+  FlowStageActivity,
+  FlowStageReassignment,
+  FlowReassignmentRequest,
   FlowAction,
   FlowTextStyle,
   FlowIconStyle,

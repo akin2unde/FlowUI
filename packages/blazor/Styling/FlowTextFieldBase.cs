@@ -1,3 +1,4 @@
+using Microsoft.JSInterop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
@@ -5,6 +6,21 @@ namespace FlowUI.Blazor.Styling;
 
 public abstract class FlowTextFieldBase : FlowFieldBase<string?>
 {
+    [Parameter] public bool ShowCopy { get; set; }
+    protected string CopyFeedback { get; private set; } = "";
+
+    protected async Task CopyAsync()
+    {
+        if (string.IsNullOrEmpty(Text)) return;
+        try
+        {
+            var module = await GetModuleAsync();
+            await module.InvokeVoidAsync("copyText", Text);
+            CopyFeedback = "Copied";
+        }
+        catch (JSException) { CopyFeedback = "Copy unavailable"; }
+    }
+
     [Parameter] public string? Placeholder { get; set; }
     [Parameter] public string? Min { get; set; }
     [Parameter] public string? Max { get; set; }

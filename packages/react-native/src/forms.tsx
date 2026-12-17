@@ -7,6 +7,7 @@ import React, {
   useState,
 } from "react";
 import {
+  Clipboard,
   Platform,
   Switch as RNSwitch,
   type StyleProp,
@@ -139,6 +140,7 @@ export function FormField({
 }
 
 export interface InputProps extends TextInputProps, ClassName {
+  showCopy?: boolean;
   min?: number;
   max?: number;
   step?: number;
@@ -154,6 +156,7 @@ export interface InputProps extends TextInputProps, ClassName {
 
 export const Input = forwardRef<NativeTextInput, InputProps>(function Input(
   {
+    showCopy = false,
     min,
     max,
     step,
@@ -176,8 +179,9 @@ export const Input = forwardRef<NativeTextInput, InputProps>(function Input(
   const currentText = useRef(props.value ?? props.defaultValue ?? "");
   const { colors, theme } = useFlowUITheme();
   const [focused, setFocused] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState("");
   const appearance = focusStyle ?? theme.focusStyle ?? "border";
-  return (
+  const control = (
     <TextInput
       ref={ref}
       className={`border px-3 ${className ?? ""}`}
@@ -200,10 +204,12 @@ export const Input = forwardRef<NativeTextInput, InputProps>(function Input(
         },
         webInputFocus,
         style,
+        showCopy && !props.secureTextEntry && { paddingRight: 40 },
       ]}
       {...props}
       onChangeText={(text: string) => {
         currentText.current = text;
+        if (copyFeedback) setCopyFeedback("");
         onChangeText?.(text);
         onValueChange?.(text);
       }}
@@ -242,6 +248,39 @@ export const Input = forwardRef<NativeTextInput, InputProps>(function Input(
         onBlur?.(event);
       }}
     />
+  );
+  if (!showCopy || props.secureTextEntry) return control;
+  return (
+    <View style={{ position: "relative" }}>
+      {control}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={copyFeedback || "Copy"}
+        style={{
+          position: "absolute",
+          right: 8,
+          top: 4,
+          padding: 6,
+          backgroundColor: colors.surface,
+        }}
+        onPress={async () => {
+          const value = props.value ?? currentText.current;
+          if (!value) return;
+          try {
+            if (Platform.OS === "web")
+              await navigator.clipboard.writeText(value);
+            else Clipboard.setString(value);
+            setCopyFeedback("Copied");
+          } catch {
+            setCopyFeedback("Copy unavailable");
+          }
+        }}
+      >
+        <RNText accessibilityLiveRegion="polite">
+          {copyFeedback === "Copied" ? "✓" : "▢"}
+        </RNText>
+      </Pressable>
+    </View>
   );
 });
 
@@ -514,6 +553,9 @@ export function RadioGroup({
 }
 
 export interface SwitchProps {
+  showIcon?: boolean;
+  onIcon?: string;
+  offIcon?: string;
   value: boolean;
   onValueChange?: (value: boolean) => void;
   label?: string;
@@ -533,6 +575,9 @@ export function Switch({
   style,
   labelStyle,
   switchStyle,
+  showIcon = true,
+  onIcon = "✓",
+  offIcon = "×",
 }: SwitchProps) {
   const { colors } = useFlowUITheme();
   return (
@@ -541,13 +586,55 @@ export function Switch({
       style={style}
     >
       {label ? <Text style={labelStyle}>{label}</Text> : null}
-      <RNSwitch
-        disabled={disabled}
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ false: colors.border, true: colors.primary }}
-        style={switchStyle}
-      />
+      {showIcon ? (
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel={label}
+          accessibilityState={{ checked: value, disabled }}
+          disabled={disabled}
+          onPress={() => onValueChange?.(!value)}
+          style={[
+            {
+              width: 46,
+              height: 26,
+              borderRadius: 13,
+              padding: 3,
+              alignItems: value ? "flex-end" : "flex-start",
+              backgroundColor: value ? colors.primary : "#64748b",
+              opacity: disabled ? 0.5 : 1,
+            },
+            switchStyle,
+          ]}
+        >
+          <View
+            style={{
+              width: 20,
+              height: 20,
+              borderRadius: 10,
+              backgroundColor: "#fff",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <RNText
+              style={{
+                color: value ? colors.primary : "#475569",
+                fontWeight: "700",
+              }}
+            >
+              {value ? onIcon : offIcon}
+            </RNText>
+          </View>
+        </Pressable>
+      ) : (
+        <RNSwitch
+          disabled={disabled}
+          value={value}
+          onValueChange={onValueChange}
+          trackColor={{ false: colors.border, true: colors.primary }}
+          style={switchStyle}
+        />
+      )}
     </HStack>
   );
 }

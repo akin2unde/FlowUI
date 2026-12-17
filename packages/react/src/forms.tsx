@@ -10,6 +10,7 @@ import {
 } from "react";
 import type {
   BaseUIProps,
+  CopyableTextProps,
   FlexContainerProps,
   InputProps as CoreInputProps,
   PasswordInputProps as CorePasswordInputProps,
@@ -37,6 +38,7 @@ export interface InputProps
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     type = "text",
+    showCopy = false,
     value,
     defaultValue,
     name,
@@ -115,11 +117,23 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       }}
     />
   );
-  if (!isMoney) return control;
+  const copy = showCopy && type !== "password" && (
+    <CopyValue value={String(currentValue)} />
+  );
+  if (!isMoney)
+    return copy ? (
+      <span className="fui-copy-field">
+        {control}
+        {copy}
+      </span>
+    ) : (
+      control
+    );
   return (
     <span className={className} style={style} hidden={hidden}>
       <span className="fui-money-symbol">{currencySymbol}</span>
       {control}
+      {copy}
     </span>
   );
 });
@@ -224,6 +238,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 export interface TextAreaProps
   extends
     BaseUIProps,
+    CopyableTextProps,
     Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, keyof BaseUIProps> {
   ref?: Ref<HTMLTextAreaElement>;
   onValueChange?: (value: string) => void;
@@ -239,6 +254,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
       readOnly,
       required,
       rows = 4,
+      showCopy = false,
       onChange,
       onValueChange,
       ...props
@@ -252,7 +268,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         ? defaultValue.join(",")
         : (defaultValue ?? ""),
     );
-    return (
+    const control = (
       <textarea
         ref={forwardedRef}
         {...flow}
@@ -271,8 +287,49 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         }}
       />
     );
+    return showCopy ? (
+      <span className="fui-copy-field" data-multiline>
+        {control}
+        <CopyValue value={String(currentValue)} />
+      </span>
+    ) : (
+      control
+    );
   },
 );
+
+function CopyValue({ value }: { value: string }) {
+  const [feedback, setFeedback] = useState("");
+  useEffect(() => {
+    setFeedback("");
+  }, [value]);
+  return (
+    <button
+      type="button"
+      className="fui-copy-button"
+      disabled={!value}
+      title={feedback || "Copy"}
+      aria-label={feedback || "Copy"}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setFeedback("Copied");
+        } catch {
+          setFeedback("Copy unavailable");
+        }
+      }}
+    >
+      <Icon
+        icon={
+          feedback === "Copied" ? "fa-solid fa-check" : "fa-regular fa-copy"
+        }
+      />
+      <span className="fui-copy-feedback" aria-live="polite">
+        {feedback}
+      </span>
+    </button>
+  );
+}
 
 export interface CheckboxProps
   extends

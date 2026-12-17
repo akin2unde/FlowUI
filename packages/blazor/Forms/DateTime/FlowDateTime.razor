@@ -18,7 +18,7 @@
     </div>
     @if (picker is not null)
     {
-        <div class="fui-date-panel" data-picker="@picker" role="dialog" aria-label="@(picker == "date" ? "Choose date" : "Choose time")">
+        <div class="fui-date-panel" popover="manual" data-picker="@picker" role="dialog" aria-label="@(picker == "date" ? "Choose date" : "Choose time")">
             @if (picker == "date")
             {
                 <div class="fui-month">

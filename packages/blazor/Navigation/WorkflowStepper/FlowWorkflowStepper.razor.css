@@ -36,3 +36,19 @@ button.fui-workflow-main:hover .fui-workflow-label { text-decoration: underline;
 .fui-workflow-chevron { border: 0; border-inline-start: 1px solid currentColor; }
 .fui-workflow-option { border: 0; }
 .fui-workflow-menu { position: fixed; inset: auto; min-width: 12rem; max-width: calc(100vw - 1rem); }
+
+.fui-workflow-stage:has(.fui-workflow-info) { flex-direction: column; align-items: center; justify-content: flex-start; }
+.fui-workflow[data-direction="horizontal"] > .fui-workflow-stage:only-child { align-items: flex-start; justify-content: flex-start; }
+.fui-workflow-info { margin-block-start: .4rem; color: #475569; font-size: .8rem; }
+.fui-workflow-info:empty { display: none; }
+
+.fui-workflow-reassign { border: 1px solid #e5b857; background: #fff0ca; color: #653a09; border-radius: 50%; width: 1.75rem; height: 1.75rem; position: absolute; inset-inline-end: -.65rem; top: -.65rem; z-index: 1; }
+.fui-workflow-reassign-dialog { width: min(28rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid #cbd5e1; border-radius: .75rem; background: white; color: #17233a; }
+.fui-workflow-reassign-dialog::backdrop, .fui-workflow-reassign-backdrop { background: #0005; }
+.fui-workflow-reassign-backdrop { position: fixed; inset: 0; display: grid; place-items: center; z-index: 1000; }
+.fui-workflow-reassign-dialog textarea { display: block; width: 100%; min-height: 5rem; }
+.fui-workflow-reassign-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+
+.fui-workflow-scroll:has(.fui-workflow-reassign) { padding-block-start: .75rem; }
+.fui-workflow[data-direction="horizontal"] > .fui-workflow-stage:has(.fui-workflow-info):not(:only-child) > .fui-workflow-box { align-self: center; }
+.fui-workflow[data-direction="vertical"] > .fui-workflow-stage:has(.fui-workflow-info) { align-items: flex-start; }

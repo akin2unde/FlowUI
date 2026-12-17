@@ -1,4 +1,5 @@
 import {
+  watchAnchoredOverlay,
   calendarMonth,
   calendarMonthOptions,
   calendarYearOptions,
@@ -84,6 +85,8 @@ export function DateTime({
   const [open, setOpen] = useState<"date" | "time" | null>(null);
   const [draftTime, setDraftTime] = useState("00:00");
   const root = useRef<HTMLDivElement>(null);
+  const dateField = useRef<HTMLDivElement>(null);
+  const datePanel = useRef<HTMLDivElement>(null);
   useDismissableLayer(root, open !== null, () => setOpen(null));
   const [month, setMonth] = useState(
     calendarMonth(parsed.getFullYear(), parsed.getMonth()),
@@ -159,6 +162,10 @@ export function DateTime({
     (mode === "time" && open === "date")
       ? null
       : open;
+  useEffect(() => {
+    if (active && dateField.current && datePanel.current)
+      return watchAnchoredOverlay(dateField.current, datePanel.current);
+  }, [active, calendarView, month]);
   return (
     <div {...flow} ref={root} style={wrapperStyle} data-mode={mode}>
       <input
@@ -169,6 +176,7 @@ export function DateTime({
       />
       <div
         className="fui-date-time-field"
+        ref={dateField}
         data-trigger-chevron
         style={fieldStyle}
       >
@@ -220,7 +228,9 @@ export function DateTime({
       </div>
       {active === "time" && (
         <div
-          className="fui-calendar fui-time-panel"
+          className="fui-calendar fui-time-panel fui-date-overlay"
+          ref={datePanel}
+          popover="manual"
           role="dialog"
           aria-label="Choose time"
         >
@@ -276,7 +286,13 @@ export function DateTime({
         </div>
       )}
       {active === "date" && (
-        <div className="fui-calendar" role="dialog" aria-label="Choose date">
+        <div
+          className="fui-calendar fui-date-overlay"
+          ref={datePanel}
+          popover="manual"
+          role="dialog"
+          aria-label="Choose date"
+        >
           <div className="fui-calendar-header">
             <button
               type="button"

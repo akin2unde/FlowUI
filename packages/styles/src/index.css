@@ -1759,3 +1759,130 @@
     background: var(--fui-palette-primary-600);
   }
 }
+
+.fui-switch-thumb {
+  display: grid;
+  place-items: center;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.fui-switch-input:checked + .fui-switch-track .fui-switch-thumb {
+  color: var(--fui-color-primary, #15803d);
+}
+.fui-workflow[data-direction="horizontal"] > .fui-workflow-stage:only-child {
+  align-items: flex-start;
+}
+.fui-workflow-stage:has(.fui-workflow-info) {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+.fui-workflow[data-direction="horizontal"] > .fui-workflow-stage:only-child {
+  justify-content: flex-start;
+}
+.fui-workflow-info {
+  margin-block-start: 0.4rem;
+  color: var(--fui-color-muted, #475569);
+  font-size: 0.8rem;
+}
+
+.fui-date-time[data-mode] .fui-date-overlay {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: calc(100vw - 16px);
+  overflow: auto;
+  z-index: 50;
+}
+
+.fui-workflow-reassign {
+  border: 1px solid #e5b857;
+  background: #fff0ca;
+  color: #653a09;
+  border-radius: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  position: absolute;
+  inset-inline-end: -0.65rem;
+  top: -0.65rem;
+  z-index: 1;
+}
+.fui-workflow-reassign-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background: white;
+  color: #17233a;
+}
+.fui-workflow-reassign-dialog::backdrop,
+.fui-workflow-reassign-backdrop {
+  background: #0005;
+}
+.fui-workflow-reassign-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+}
+.fui-workflow-reassign-dialog textarea {
+  display: block;
+  width: 100%;
+  min-height: 5rem;
+}
+.fui-workflow-reassign-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.fui-copy-field {
+  position: relative;
+  display: block;
+}
+.fui-copy-field > .fui-control {
+  width: 100%;
+}
+.fui-copy-field:has(.fui-copy-button) > .fui-control {
+  padding-inline-end: 2.75rem;
+}
+.fui-copy-button {
+  position: absolute;
+  inset-inline-end: 0.35rem;
+  top: 0.35rem;
+  z-index: 1;
+  padding: 0.25rem 0.45rem;
+  border: 0;
+  background: transparent;
+  color: var(--fui-color-primary, #7017af);
+}
+.fui-money-input:has(.fui-copy-button) {
+  position: relative;
+  padding-inline-end: 2rem;
+}
+.fui-copy-feedback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.fui-workflow-scroll:has(.fui-workflow-reassign) {
+  padding-block-start: 0.75rem;
+}
+.fui-workflow[data-direction="horizontal"]
+  > .fui-workflow-stage:has(.fui-workflow-info):not(:only-child)
+  > .fui-workflow-box {
+  align-self: center;
+}
+.fui-workflow[data-direction="vertical"]
+  > .fui-workflow-stage:has(.fui-workflow-info) {
+  align-items: flex-start;
+}

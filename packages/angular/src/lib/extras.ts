@@ -101,7 +101,9 @@ export class FlowSliderComponent extends FlowComponentBase {
         (change)="changeChecked($any($event.target).checked)"
       />
       <span class="fui-switch-track" aria-hidden="true">
-        <span class="fui-switch-thumb"></span>
+        <span class="fui-switch-thumb">{{
+          showIcon ? (checked ? onIcon : offIcon) : ""
+        }}</span>
       </span>
       <span *ngIf="label">{{ label }}</span>
     </label>
@@ -109,6 +111,9 @@ export class FlowSliderComponent extends FlowComponentBase {
 })
 export class FlowSwitchComponent extends FlowComponentBase {
   @Input() checked = false;
+  @Input() showIcon = true;
+  @Input() onIcon = "✓";
+  @Input() offIcon = "×";
   @Input() label?: string;
   @Input() name?: string;
   @Input() disabled = false;

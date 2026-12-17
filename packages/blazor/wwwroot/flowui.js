@@ -147,3 +147,7 @@ export function disconnectChips(input) {
   if (listener) input.removeEventListener("keydown", listener);
   chipsListeners.delete(input);
 }
+
+export function copyText(value) {
+  return navigator.clipboard.writeText(value);
+}

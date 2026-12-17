@@ -19,6 +19,36 @@ public partial class FlowWorkflowStepper : IAsyncDisposable
     [Parameter] public FlowActionItemStyle? ActionItemStyle { get; set; }
     [Parameter] public FlowIconStyle? ChevronStyle { get; set; }
     [Parameter] public FlowIconStyle? CheckmarkStyle { get; set; }
+    [Parameter] public EventCallback<FlowReassignmentRequest> OnReassign { get; set; }
+    private string? ReassignStageId { get; set; }
+    private string Comment { get; set; } = "";
+    private bool Saving { get; set; }
+    private bool ReassignmentFailed { get; set; }
+    private FlowStage? ReassignStage => Stages.FirstOrDefault(stage => stage.Id == ReassignStageId && stage.IsCurrent);
+
+    private void OpenReassign(FlowStage stage)
+    {
+        ReassignStageId = stage.Id;
+        Comment = "";
+        ReassignmentFailed = false;
+    }
+
+    private async Task ReassignAsync()
+    {
+        var stage = ReassignStage;
+        if (stage?.Reassignment is null || Saving || !OnReassign.HasDelegate || string.IsNullOrWhiteSpace(Comment)) return;
+        Saving = true;
+        ReassignmentFailed = false;
+        try
+        {
+            await OnReassign.InvokeAsync(new FlowReassignmentRequest(stage.Id, stage.Reassignment, Comment.Trim()));
+            ReassignStageId = null;
+        }
+        catch { ReassignmentFailed = true; }
+        finally { Saving = false; }
+    }
+
+    [Parameter] public bool ShowStageInfo { get; set; } = true;
     [Parameter] public EventCallback<FlowStage> OnStageClick { get; set; }
     [Parameter] public EventCallback<FlowActionChange> OnActionChange { get; set; }
 
@@ -62,7 +92,29 @@ public partial class FlowWorkflowStepper : IAsyncDisposable
 
 
     private static string Flag(bool value) => value ? "true" : "false";
-    private static bool CanPick(FlowStage stage) => stage.IsCurrent && !stage.IsDisabled && stage.Actions is { Count: > 1 };
+    private IEnumerable<int> ConnectionOffsets(int index)
+    {
+        if (!Stages.Any(stage => stage.Actions?.Any(action => action.TargetStageId is not null) == true))
+            return index < Stages.Count - 1 ? new[] { 1 } : Array.Empty<int>();
+        if (Stages[index].Actions?.Any(action => action.TargetStageId is not null) != true &&
+            Stages[index].IsCompleted && index + 1 < Stages.Count &&
+            (Stages[index + 1].IsCompleted || Stages[index + 1].IsCurrent))
+            return new[] { 1 };
+        var targets = Stages[index].Actions?.Select(action => action.TargetStageId).ToHashSet();
+        return Stages.Select((stage, target) => (stage, target))
+            .Where(item => item.target != index && targets?.Contains(item.stage.Id) == true)
+            .Select(item => item.target - index);
+    }
+
+    private string ConnectionStyle(int offset)
+    {
+        var color = Declaration("background-color", LineColor);
+        if (Direction == "vertical")
+            return $"{color};height:{Math.Abs(offset) * 100}%;transform:{(offset < 0 ? "translateY(-100%)" : "none")}";
+        return $"{color};width:{Math.Abs(offset) * 100}%;left:{50 + Math.Min(offset, 0) * 100}%";
+    }
+
+    private static bool CanPick(FlowStage stage) => stage.IsCurrent && !stage.IsDisabled && stage.Reassignment is null && stage.Actions is { Count: > 0 };
     private FlowAction? FindSelection(FlowStage stage)
     {
         var selected = stage.SelectedAction ?? selections.GetValueOrDefault(stage.Id);

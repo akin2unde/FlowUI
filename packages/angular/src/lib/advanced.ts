@@ -1,4 +1,5 @@
 import {
+  watchAnchoredOverlay,
   calendarMonth,
   calendarMonthOptions,
   calendarYearOptions,
@@ -123,7 +124,8 @@ import { FlowIconComponent } from "./primitives";
       </ng-template>
       <div
         *ngIf="open === 'time' && mode !== 'date' && !disabled"
-        class="fui-calendar fui-time-panel"
+        class="fui-calendar fui-time-panel fui-date-overlay"
+        popover="manual"
         role="dialog"
         aria-label="Choose time"
       >
@@ -165,7 +167,8 @@ import { FlowIconComponent } from "./primitives";
       </div>
       <div
         *ngIf="open === 'date' && mode !== 'time' && !disabled"
-        class="fui-calendar"
+        class="fui-calendar fui-date-overlay"
+        popover="manual"
         role="dialog"
         aria-label="Choose date"
       >
@@ -260,6 +263,25 @@ import { FlowIconComponent } from "./primitives";
   `,
 })
 export class FlowDateTimeComponent extends FlowComponentBase {
+  private overlay?: HTMLElement;
+  private disposeOverlay?: () => void;
+
+  ngAfterViewChecked() {
+    const root = this.element.nativeElement;
+    const panel =
+      root.querySelector<HTMLElement>(".fui-date-overlay") ?? undefined;
+    if (panel === this.overlay) return;
+    this.disposeOverlay?.();
+    this.overlay = panel;
+    const trigger = root.querySelector<HTMLElement>(".fui-date-time-field");
+    if (trigger && panel)
+      this.disposeOverlay = watchAnchoredOverlay(trigger, panel);
+  }
+
+  ngOnDestroy() {
+    this.disposeOverlay?.();
+  }
+
   constructor(private readonly element: ElementRef<HTMLElement>) {
     super();
   }

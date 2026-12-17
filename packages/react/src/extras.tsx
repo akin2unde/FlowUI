@@ -95,6 +95,9 @@ export interface SwitchProps extends CoreSwitchProps {
 
 export function Switch({
   checked = false,
+  showIcon = true,
+  onIcon = "✓",
+  offIcon = "×",
   label,
   name,
   disabled,
@@ -120,7 +123,9 @@ export function Switch({
         }}
       />
       <span className="fui-switch-track" aria-hidden="true">
-        <span className="fui-switch-thumb" />
+        <span className="fui-switch-thumb">
+          {showIcon && (checked ? onIcon : offIcon)}
+        </span>
       </span>
       {label && <span>{label}</span>}
     </label>

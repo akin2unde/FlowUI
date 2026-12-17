@@ -71,8 +71,13 @@ export interface ButtonGroupProps extends BaseUIProps {
   selectable?: boolean;
   value?: string | number;
 }
+export interface CopyableTextProps {
+  showCopy?: boolean;
+}
+
 export interface InputProps
   extends
+    CopyableTextProps,
     BaseUIProps,
     TypographyProps,
     DisableableProps,
@@ -220,6 +225,9 @@ export interface SliderProps extends BaseUIProps, DisableableProps {
   name?: string;
 }
 export interface SwitchProps extends BaseUIProps, DisableableProps {
+  showIcon?: boolean;
+  onIcon?: string;
+  offIcon?: string;
   checked?: boolean;
   label?: string;
   name?: string;

@@ -182,3 +182,6 @@
 .fui-control::placeholder {
   color: var(--fui-control-placeholder, var(--fui-color-textMuted, #64748b));
 }
+
+.fui-thumb { display: grid; place-items: center; font: bold .75rem/1 system-ui; color: #475569; }
+.fui-check:checked + .fui-track .fui-thumb { color: var(--fui-color-primary, #15803d); }

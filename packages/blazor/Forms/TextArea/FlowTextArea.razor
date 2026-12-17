@@ -5,11 +5,18 @@
     {
         <label class="fui-field-label" for="@InputId">@Label@if (Required) { <span class="fui-required" aria-hidden="true"> *</span> }</label>
     }
+    <div class="fui-copy-field" data-copy="@((ShowCopy).ToString().ToLowerInvariant())">
     <textarea @attributes="AdditionalAttributes" @ref="InputElement" id="@InputId" class="fui-control"
               rows="@Rows" value="@Text" placeholder="@Placeholder" min="@Min" max="@Max" step="@Step" minlength="@MinLength" pattern="@Pattern" maxlength="@MaxLength"
               style="@TextAreaStyle" disabled="@Disabled" readonly="@ReadOnly" required="@Required"
               aria-required="@Required.ToString().ToLowerInvariant()" aria-invalid="@Invalid" aria-describedby="@DescriptionId"
               @oninput="HandleInput" @onchange="HandleChange" @onfocus="FocusAsync" @onblur="BlurAsync">@Text</textarea>
+    @if (ShowCopy)
+    {
+        <button type="button" class="fui-copy-button" title="Copy" aria-label="Copy" disabled="@string.IsNullOrEmpty(Text)" @onclick="CopyAsync">@(CopyFeedback == "Copied" ? "✓" : "▢")</button>
+        <span class="fui-copy-feedback" aria-live="polite">@CopyFeedback</span>
+    }
+    </div>
     <div class="fui-textarea-footer">
         @if (!string.IsNullOrEmpty(Message)) { <span id="@HelpId" class="fui-help @(HasErrors ? "fui-error" : "")">@Message</span> }
         @if (ShowCharacterCount) { <span class="fui-help fui-count">@(MaxLength is { } max ? $"{Text.Length} / {max}" : $"{Text.Length} characters")</span> }

@@ -19,15 +19,19 @@
             </text>;
             <li @key="stage.Id" class="fui-workflow-stage" data-current="@Flag(stage.IsCurrent)"
                 data-completed="@Flag(stage.IsCompleted)" data-disabled="@Flag(stage.IsDisabled)" aria-current="@(stage.IsCurrent ? "step" : null)">
-                @if (i < Stages.Count - 1) { <span class="fui-workflow-line" style="@Declaration("background-color", LineColor)" aria-hidden="true"></span> }
+                @foreach (var offset in ConnectionOffsets(i)) { <span class="fui-workflow-line" style="@ConnectionStyle(offset)" aria-hidden="true"></span> }
                 <div class="fui-workflow-box" style="@Declaration(stage.IsCurrent ? "background-color" : "--fui-workflow-marker-bg", disabled?.BackgroundColor ?? state?.BackgroundColor)">
-                    @if (OnStageClick.HasDelegate && !stage.IsDisabled)
+                    @if (OnStageClick.HasDelegate && !stage.IsDisabled && stage.Reassignment is null)
                     {
                         <button type="button" class="fui-workflow-main" @onclick="() => ClickStage(stage)">@contents(null)</button>
                     }
                     else
                     {
                         <span class="fui-workflow-main">@contents(null)</span>
+                    }
+                    @if (stage.IsCurrent && stage.Reassignment is not null && OnReassign.HasDelegate)
+                    {
+                        <button type="button" class="fui-workflow-reassign" aria-label="@($"Reassign {stage.Label} to me")" @onclick="() => OpenReassign(stage)">♙</button>
                     }
                     @if (CanPick(stage))
                     {
@@ -60,7 +64,32 @@
                         }
                     }
                 </div>
+                @if (ShowStageInfo)
+                {
+                    <div class="fui-workflow-info">
+                        @if (stage.IsCurrent && stage.Assignee is not null) { <div>Assigned to @stage.Assignee</div> }
+                        @foreach (var entry in stage.Activity ?? Array.Empty<FlowStageActivity>())
+                        {
+                            <div>@(entry.Action ?? "Acted") by @entry.Actor @entry.Time</div>
+                        }
+                    </div>
+                }
             </li>
         }
     </ol>
+    @if (ReassignStage?.Reassignment is { } target)
+    {
+        <div class="fui-workflow-reassign-backdrop">
+            <section class="fui-workflow-reassign-dialog" role="dialog" aria-modal="true" aria-label="Reassign task">
+                <h3>Reassign task</h3>
+                <p>Assign to <strong>@target.ToActorLabel</strong></p>
+                <label>Comment <textarea @bind="Comment" @bind:event="oninput" disabled="@Saving"></textarea></label>
+                @if (ReassignmentFailed) { <p role="alert">Reassignment failed. Try again.</p> }
+                <div class="fui-workflow-reassign-actions">
+                    <button type="button" disabled="@Saving" @onclick="() => ReassignStageId = null">Cancel</button>
+                    <button type="button" disabled="@(Saving || string.IsNullOrWhiteSpace(Comment))" @onclick="ReassignAsync">@(Saving ? "Reassigning…" : "Reassign")</button>
+                </div>
+            </section>
+        </div>
+    }
 </div>

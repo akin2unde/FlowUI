@@ -189,3 +189,56 @@ export function positionTooltip(anchor, preferred) {
       ? opposite[preferred]
       : preferred;
 }
+
+const datePickers = new WeakMap();
+export function watchDatePicker(root, receiver) {
+  const panel = root.querySelector(".fui-date-panel");
+  const anchor = root.querySelector(".fui-date-field");
+  if (!panel || !anchor) return;
+  if (datePickers.get(root)?.panel === panel) {
+    datePickers.get(root).position();
+    return;
+  }
+  unwatchDatePicker(root);
+  panel.showPopover?.();
+  const position = () => {
+    const {
+      left,
+      top,
+      bottom,
+      width: anchorWidth,
+    } = anchor.getBoundingClientRect();
+    const width = Math.min(anchorWidth, innerWidth - 16);
+    panel.style.width = width + "px";
+    const above = Math.max(0, top - 12);
+    const below = Math.max(0, innerHeight - bottom - 12);
+    const up = panel.scrollHeight > below && above > below;
+    const height = Math.min(panel.scrollHeight, up ? above : below);
+    panel.style.left =
+      Math.max(8, Math.min(left, innerWidth - width - 8)) + "px";
+    panel.style.top = (up ? top - height - 4 : bottom + 4) + "px";
+    panel.style.maxHeight = height + "px";
+  };
+  const observer = new ResizeObserver(position);
+  observer.observe(anchor);
+  window.addEventListener("resize", position);
+  window.addEventListener("scroll", position, true);
+  datePickers.set(root, { panel, position, observer });
+  watchOutside(root, receiver);
+  position();
+}
+
+export function unwatchDatePicker(root) {
+  const state = datePickers.get(root);
+  if (!state) return;
+  unwatchOutside(root);
+  state.observer.disconnect();
+  window.removeEventListener("resize", state.position);
+  window.removeEventListener("scroll", state.position, true);
+  if (
+    typeof state.panel.hidePopover === "function" &&
+    state.panel.matches(":popover-open")
+  )
+    state.panel.hidePopover();
+  datePickers.delete(root);
+}

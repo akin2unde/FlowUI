@@ -1,5 +1,7 @@
+import { workflowConnectionOffsets } from "@akin2unde/flowui-core";
 import type {
   FlowAction,
+  FlowReassignmentRequest,
   FlowStage,
   WorkflowStepperProps as CoreProps,
 } from "@akin2unde/flowui-core";
@@ -8,12 +10,14 @@ import { useDismissableLayer, useFlowProps } from "./helpers";
 import { Icon } from "./primitives";
 
 export interface WorkflowStepperProps extends CoreProps {
+  onReassign?: (request: FlowReassignmentRequest) => void | Promise<void>;
   onStageClick?: (stage: FlowStage) => void;
   onActionChange?: (stage: FlowStage, action: FlowAction) => void;
 }
 
 export const WorkflowStepper = ({
   stages,
+  showStageInfo = true,
   direction = "horizontal",
   labelPosition = "below",
   lineColor,
@@ -25,17 +29,50 @@ export const WorkflowStepper = ({
   actionItemStyle,
   checkmarkStyle,
   chevronStyle,
+  onReassign,
   onStageClick,
   onActionChange,
   ...props
 }: WorkflowStepperProps) => {
   const root = useRef<HTMLOListElement>(null);
   const menuId = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
   const [menuPosition, setMenuPosition] = useState<{
     top: number;
     right: number;
   }>();
   const [openId, setOpenId] = useState<string>();
+  const [reassignId, setReassignId] = useState<string>();
+  const [comment, setComment] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [reassignError, setReassignError] = useState(false);
+  useEffect(() => {
+    if (reassignId && dialog.current && !dialog.current.open)
+      dialog.current.showModal();
+  }, [reassignId]);
+  const target = stages.find(
+    (stage) => stage.Id === reassignId && stage.IsCurrent,
+  )?.Reassignment;
+
+  const reassign = async () => {
+    if (!target || !reassignId || !onReassign || !comment.trim() || saving)
+      return;
+    setSaving(true);
+    setReassignError(false);
+    try {
+      await onReassign({
+        ...target,
+        StageId: reassignId,
+        Comment: comment.trim(),
+      });
+      setReassignId(undefined);
+    } catch {
+      setReassignError(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const [selections, setSelections] = useState<Record<string, FlowAction>>({});
   const [hovered, setHovered] = useState<number>();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -83,7 +120,10 @@ export const WorkflowStepper = ({
             (item) => item === selection || item.Label === selection?.Label,
           );
           const canPick =
-            stage.IsCurrent && !stage.IsDisabled && actions.length > 1;
+            stage.IsCurrent &&
+            !stage.IsDisabled &&
+            !stage.Reassignment &&
+            actions.length > 0;
           const open = canPick && openId === stage.Id;
           const stateStyle = stage.IsCurrent
             ? currentStyle
@@ -134,13 +174,26 @@ export const WorkflowStepper = ({
               data-disabled={stage.IsDisabled}
               aria-current={stage.IsCurrent ? "step" : undefined}
             >
-              {index < stages.length - 1 && (
+              {workflowConnectionOffsets(stages, index).map((offset) => (
                 <span
+                  key={offset}
                   className="fui-workflow-line"
-                  style={{ backgroundColor: lineColor }}
+                  style={{
+                    backgroundColor: lineColor,
+                    ...(direction === "horizontal"
+                      ? {
+                          width: `${Math.abs(offset) * 100}%`,
+                          left: `${50 + Math.min(offset, 0) * 100}%`,
+                        }
+                      : {
+                          height: `${Math.abs(offset) * 100}%`,
+                          transform:
+                            offset < 0 ? "translateY(-100%)" : undefined,
+                        }),
+                  }}
                   aria-hidden="true"
                 />
-              )}
+              ))}
               <div
                 className="fui-workflow-box"
                 style={
@@ -151,7 +204,21 @@ export const WorkflowStepper = ({
                       } as CSSProperties)
                 }
               >
-                {onStageClick && !stage.IsDisabled ? (
+                {stage.IsCurrent && stage.Reassignment && onReassign && (
+                  <button
+                    type="button"
+                    className="fui-workflow-reassign"
+                    aria-label={`Reassign ${stage.Label} to me`}
+                    onClick={() => {
+                      setReassignId(stage.Id);
+                      setComment("");
+                      setReassignError(false);
+                    }}
+                  >
+                    <Icon icon="fa-solid fa-user" />
+                  </button>
+                )}
+                {onStageClick && !stage.IsDisabled && !stage.Reassignment ? (
                   <button
                     className="fui-workflow-main"
                     type="button"
@@ -282,10 +349,64 @@ export const WorkflowStepper = ({
                   </div>
                 )}
               </div>
+              {showStageInfo &&
+                (stage.Assignee || !!stage.Activity?.length) && (
+                  <div className="fui-workflow-info">
+                    {stage.IsCurrent && stage.Assignee && (
+                      <div>Assigned to {stage.Assignee}</div>
+                    )}
+                    {stage.Activity?.map((entry, i) => (
+                      <div key={i}>
+                        {entry.Action ?? "Acted"} by {entry.Actor} {entry.Time}
+                      </div>
+                    ))}
+                  </div>
+                )}
             </li>
           );
         })}
       </ol>
+      {target && (
+        <dialog
+          ref={dialog}
+          className="fui-workflow-reassign-dialog"
+          aria-label="Reassign task"
+          onCancel={(event) => {
+            event.preventDefault();
+            if (!saving) setReassignId(undefined);
+          }}
+        >
+          <h3>Reassign task</h3>
+          <p>
+            Assign to <strong>{target.ToActorLabel}</strong>
+          </p>
+          <label>
+            Comment{" "}
+            <textarea
+              value={comment}
+              disabled={saving}
+              onChange={(event) => setComment(event.target.value)}
+            />
+          </label>
+          {reassignError && <p role="alert">Reassignment failed. Try again.</p>}
+          <div className="fui-workflow-reassign-actions">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => setReassignId(undefined)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={saving || !comment.trim()}
+              onClick={() => void reassign()}
+            >
+              {saving ? "Reassigning…" : "Reassign"}
+            </button>
+          </div>
+        </dialog>
+      )}
     </div>
   );
 };

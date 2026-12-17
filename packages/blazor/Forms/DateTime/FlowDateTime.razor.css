@@ -129,3 +129,5 @@ button:disabled {
   background: var(--fui-color-primary, #2563eb);
   color: var(--fui-color-textInverse, white);
 }
+
+.fui-date-panel[popover] { position: fixed; inset: auto; margin: 0; overflow: auto; }

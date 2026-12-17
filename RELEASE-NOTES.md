@@ -1,3 +1,12 @@
+# FlowUI 1.0.10
+
+- Workflow steppers support a single action, target stage IDs, stage activity and assignee details, and self-reassignment. Use `showStageInfo={false}` to hide stage details.
+- The date and time picker anchors its overlay to the full field width, tracks the field on web scroll and resize, and opens above when there is more room.
+- Switch thumb icons are on by default. Set `showIcon={false}` to hide them or supply `onIcon` and `offIcon` to customize the glyphs.
+- Text input and textarea controls support opt-in `showCopy`. Password inputs remain masked and omit the copy action.
+
+FlowUI renders reassignment when the application supplies stage eligibility and a callback. React and React Native use `onReassign`, Angular uses `reassignAction`, and Blazor uses `OnReassign`. The application supplies the callback to update its own data. Omit reassignment data and mark the stage disabled for viewers with no available actions.
+
 # FlowUI 1.0.9
 
 - Chips use themed MultiSelect borders, pill colors and circular close buttons. Chip border and close background colors are independently customizable.

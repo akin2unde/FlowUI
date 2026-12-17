@@ -15,11 +15,56 @@ import { FlowComponentBase } from "./base";
 import { FlowIconComponent } from "./primitives";
 
 @Component({
+  selector: "fui-copy-value",
+  standalone: true,
+  imports: [FlowIconComponent],
+  template: `<button
+    type="button"
+    class="fui-copy-button"
+    [disabled]="value === ''"
+    [title]="feedback || 'Copy'"
+    [attr.aria-label]="feedback || 'Copy'"
+    (click)="copy()"
+  >
+    <fui-icon
+      [icon]="
+        feedback === 'Copied' ? 'fa-solid fa-check' : 'fa-regular fa-copy'
+      "
+    />
+    <span class="fui-copy-feedback" aria-live="polite">{{ feedback }}</span>
+  </button>`,
+})
+class FlowCopyValueComponent {
+  @Input() value: string | number = "";
+  feedback = "";
+
+  ngOnChanges() {
+    this.feedback = "";
+  }
+
+  async copy() {
+    try {
+      await navigator.clipboard.writeText(String(this.value));
+      this.feedback = "Copied";
+    } catch {
+      this.feedback = "Copy unavailable";
+    }
+  }
+}
+
+@Component({
   selector: "fui-input",
   host: { "[attr.id]": "null" },
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FlowCopyValueComponent],
   template: `
+    <span
+      *ngIf="showCopy && type !== 'password' && inputMode !== 'money'"
+      class="fui-copy-field"
+    >
+      <ng-container *ngTemplateOutlet="control" />
+      <fui-copy-value [value]="value ?? ''" />
+    </span>
     <span
       *ngIf="inputMode === 'money'"
       [class]="view().className"
@@ -27,8 +72,12 @@ import { FlowIconComponent } from "./primitives";
     >
       <span class="fui-money-symbol">{{ currencySymbol }}</span>
       <ng-container *ngTemplateOutlet="control" />
+      <fui-copy-value *ngIf="showCopy" [value]="value ?? ''" />
     </span>
-    <ng-container *ngIf="inputMode !== 'money'" [ngTemplateOutlet]="control" />
+    <ng-container
+      *ngIf="inputMode !== 'money' && (!showCopy || type === 'password')"
+      [ngTemplateOutlet]="control"
+    />
     <ng-template #control
       ><input
         [attr.min]="min"
@@ -60,6 +109,7 @@ import { FlowIconComponent } from "./primitives";
   `,
 })
 export class FlowInputComponent extends FlowComponentBase {
+  @Input() showCopy = false;
   @Input() min?: string | number;
   @Input() max?: string | number;
   @Input() step?: string | number;
@@ -214,33 +264,40 @@ export class FlowPasswordInputComponent extends FlowComponentBase {
 @Component({
   selector: "fui-textarea",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FlowCopyValueComponent],
   template: `
-    <textarea
-      [attr.min]="min"
-      [attr.max]="max"
-      [attr.step]="step"
-      [attr.minlength]="minLength"
-      [attr.maxlength]="maxLength"
-      [attr.pattern]="pattern"
-      [spellcheck]="spellCheck"
-      [attr.aria-label]="ariaLabel"
-      [attr.aria-labelledby]="ariaLabelledBy"
-      [attr.aria-describedby]="ariaDescribedBy"
-      [class]="view().className"
-      [ngStyle]="view().style"
-      [value]="value"
-      [name]="name ?? ''"
-      [placeholder]="placeholder ?? ''"
-      [disabled]="disabled"
-      [readOnly]="readOnly"
-      [required]="required"
-      [rows]="rows"
-      (input)="valueChange.emit($any($event.target).value)"
-    ></textarea>
+    <span *ngIf="showCopy; else control" class="fui-copy-field" data-multiline>
+      <ng-container *ngTemplateOutlet="control" />
+      <fui-copy-value [value]="value" />
+    </span>
+    <ng-template #control>
+      <textarea
+        [attr.min]="min"
+        [attr.max]="max"
+        [attr.step]="step"
+        [attr.minlength]="minLength"
+        [attr.maxlength]="maxLength"
+        [attr.pattern]="pattern"
+        [spellcheck]="spellCheck"
+        [attr.aria-label]="ariaLabel"
+        [attr.aria-labelledby]="ariaLabelledBy"
+        [attr.aria-describedby]="ariaDescribedBy"
+        [class]="view().className"
+        [ngStyle]="view().style"
+        [value]="value"
+        [name]="name ?? ''"
+        [placeholder]="placeholder ?? ''"
+        [disabled]="disabled"
+        [readOnly]="readOnly"
+        [required]="required"
+        [rows]="rows"
+        (input)="valueChange.emit($any($event.target).value)"
+      ></textarea>
+    </ng-template>
   `,
 })
 export class FlowTextAreaComponent extends FlowComponentBase {
+  @Input() showCopy = false;
   @Input() min?: string | number;
   @Input() max?: string | number;
   @Input() step?: string | number;

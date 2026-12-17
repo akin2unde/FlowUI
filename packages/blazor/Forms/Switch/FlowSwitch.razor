@@ -6,7 +6,7 @@
                checked="@Value" disabled="@Disabled" aria-readonly="@ReadOnly.ToString().ToLowerInvariant()"
                aria-checked="@CheckedState" aria-required="@Required.ToString().ToLowerInvariant()" aria-invalid="@Invalid" aria-describedby="@DescriptionId"
                @onclick:preventDefault="ReadOnly" @onchange="ChangeAsync" @onfocus="OnFocus" @onblur="OnBlur" />
-        <span class="fui-track" aria-hidden="true"><span class="fui-thumb"></span></span>
+        <span class="fui-track" aria-hidden="true"><span class="fui-thumb">@(ShowIcon ? (Value ? OnIcon : OffIcon) : null)</span></span>
         <span class="fui-field-label">@if (ChildContent is not null) { @ChildContent } else { @Label }@if (Required) { <span class="fui-required" aria-hidden="true"> *</span> }</span>
     </label>
     @if (!string.IsNullOrEmpty(Message)) { <span id="@HelpId" class="fui-help @(HasErrors ? "fui-error" : "")">@Message</span> }

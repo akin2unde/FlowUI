@@ -121,12 +121,12 @@ public partial class FlowDateTime : FlowComponentBase, IAsyncDisposable
     {
         if (picker is null)
         {
-            if (module is not null) await module.InvokeVoidAsync("unwatchOutside", root);
+            if (module is not null) await module.InvokeVoidAsync("unwatchDatePicker", root);
             return;
         }
         module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/FlowUI.Blazor/overlays.js");
         receiver ??= DotNetObjectReference.Create(this);
-        await module.InvokeVoidAsync("watchOutside", root, receiver);
+        await module.InvokeVoidAsync("watchDatePicker", root, receiver);
     }
     [JSInvokable] public Task CloseFromOutside() => InvokeAsync(() => { Close(); StateHasChanged(); });
     public async ValueTask DisposeAsync()
@@ -135,7 +135,7 @@ public partial class FlowDateTime : FlowComponentBase, IAsyncDisposable
         {
             if (module is not null)
             {
-                await module.InvokeVoidAsync("unwatchOutside", root);
+                await module.InvokeVoidAsync("unwatchDatePicker", root);
                 await module.DisposeAsync();
             }
         }

@@ -1,3 +1,4 @@
+import { workflowConnectionOffsets } from "@akin2unde/flowui-core";
 import { CommonModule } from "@angular/common";
 import {
   Component,
@@ -8,6 +9,7 @@ import {
 } from "@angular/core";
 import type {
   FlowAction,
+  FlowReassignmentRequest,
   FlowActionItemStyle,
   FlowIconStyle,
   FlowStage,
@@ -35,7 +37,7 @@ import { FlowIconComponent } from "./primitives";
         [attr.data-label-position]="labelPosition"
       >
         <li
-          *ngFor="let stage of stages; let last = last; trackBy: stageId"
+          *ngFor="let stage of stages; let index = index; trackBy: stageId"
           class="fui-workflow-stage"
           [attr.data-current]="stage.IsCurrent"
           [attr.data-completed]="stage.IsCompleted"
@@ -43,9 +45,25 @@ import { FlowIconComponent } from "./primitives";
           [attr.aria-current]="stage.IsCurrent ? 'step' : null"
         >
           <span
-            *ngIf="!last"
+            *ngFor="let offset of connectionOffsets(index)"
             class="fui-workflow-line"
             [style.background-color]="lineColor"
+            [style.width.%]="
+              stepperDirection === 'horizontal' ? abs(offset) * 100 : null
+            "
+            [style.left.%]="
+              stepperDirection === 'horizontal'
+                ? 50 + min(offset, 0) * 100
+                : null
+            "
+            [style.height.%]="
+              stepperDirection === 'vertical' ? abs(offset) * 100 : null
+            "
+            [style.transform]="
+              stepperDirection === 'vertical' && offset < 0
+                ? 'translateY(-100%)'
+                : null
+            "
             aria-hidden="true"
           ></span>
           <div
@@ -68,7 +86,7 @@ import { FlowIconComponent } from "./primitives";
               }}</span>
             </ng-template>
             <button
-              *ngIf="!stage.IsDisabled; else staticStage"
+              *ngIf="!stage.IsDisabled && !stage.Reassignment; else staticStage"
               type="button"
               class="fui-workflow-main"
               (click)="close(); stageClick.emit(stage)"
@@ -79,6 +97,20 @@ import { FlowIconComponent } from "./primitives";
               ><span class="fui-workflow-main"
                 ><ng-container *ngTemplateOutlet="contents" /></span
             ></ng-template>
+            <button
+              *ngIf="stage.IsCurrent && stage.Reassignment && reassignAction"
+              type="button"
+              class="fui-workflow-reassign"
+              [attr.aria-label]="'Reassign ' + stage.Label + ' to me'"
+              (click)="
+                reassignStage = stage;
+                comment = '';
+                reassignError = false;
+                dialog.showModal()
+              "
+            >
+              <fui-icon icon="fa-solid fa-user" />
+            </button>
             <button
               *ngIf="canPick(stage)"
               type="button"
@@ -131,12 +163,95 @@ import { FlowIconComponent } from "./primitives";
               </button>
             </div>
           </div>
+          <div
+            *ngIf="showStageInfo && (stage.Assignee || stage.Activity?.length)"
+            class="fui-workflow-info"
+          >
+            <div *ngIf="stage.IsCurrent && stage.Assignee">
+              Assigned to {{ stage.Assignee }}
+            </div>
+            <div *ngFor="let entry of stage.Activity">
+              {{ entry.Action || "Acted" }} by {{ entry.Actor }}
+              {{ entry.Time }}
+            </div>
+          </div>
         </li>
       </ol>
+      <dialog
+        #dialog
+        class="fui-workflow-reassign-dialog"
+        aria-label="Reassign task"
+        (cancel)="$event.preventDefault(); !saving && dialog.close()"
+      >
+        <h3>Reassign task</h3>
+        <p>
+          Assign to
+          <strong>{{ reassignStage?.Reassignment?.ToActorLabel }}</strong>
+        </p>
+        <label
+          >Comment
+          <textarea
+            [value]="comment"
+            [disabled]="saving"
+            (input)="comment = $any($event.target).value"
+          ></textarea>
+        </label>
+        <p *ngIf="reassignError" role="alert">
+          Reassignment failed. Try again.
+        </p>
+        <div class="fui-workflow-reassign-actions">
+          <button type="button" [disabled]="saving" (click)="dialog.close()">
+            Cancel
+          </button>
+          <button
+            type="button"
+            [disabled]="saving || !comment.trim()"
+            (click)="reassign(dialog)"
+          >
+            {{ saving ? "Reassigning…" : "Reassign" }}
+          </button>
+        </div>
+      </dialog>
     </div>
   `,
 })
 export class FlowWorkflowStepperComponent extends FlowComponentBase {
+  @Input() reassignAction?: (
+    request: FlowReassignmentRequest,
+  ) => void | Promise<void>;
+  reassignStage?: FlowStage;
+  comment = "";
+  saving = false;
+  reassignError = false;
+
+  async reassign(dialog: HTMLDialogElement) {
+    const stage = this.stages.find(
+      (item) => item.Id === this.reassignStage?.Id && item.IsCurrent,
+    );
+    if (
+      !stage?.Reassignment ||
+      !this.reassignAction ||
+      !this.comment.trim() ||
+      this.saving
+    )
+      return;
+    this.saving = true;
+    this.reassignError = false;
+    try {
+      await this.reassignAction({
+        ...stage.Reassignment,
+        StageId: stage.Id,
+        Comment: this.comment.trim(),
+      });
+      dialog.close();
+    } catch {
+      this.reassignError = true;
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  @Input() showStageInfo = true;
   @Input() stages: readonly FlowStage[] = [];
   @Input("direction") stepperDirection: NonNullable<
     WorkflowStepperProps["direction"]
@@ -164,10 +279,17 @@ export class FlowWorkflowStepperComponent extends FlowComponentBase {
   hovered = -1;
   top = 0;
   right = 0;
+  abs = Math.abs;
+  min = Math.min;
+  connectionOffsets = (index: number) =>
+    workflowConnectionOffsets(this.stages, index);
   stageId = (_: number, stage: FlowStage) => stage.Id;
   view = () => this.resolved("fui-workflow-scroll");
   canPick = (stage: FlowStage) =>
-    !!stage.IsCurrent && !stage.IsDisabled && (stage.Actions?.length ?? 0) > 1;
+    !!stage.IsCurrent &&
+    !stage.IsDisabled &&
+    !stage.Reassignment &&
+    (stage.Actions?.length ?? 0) > 0;
   stateStyle = (stage: FlowStage) =>
     stage.IsCurrent
       ? this.currentStyle

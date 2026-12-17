@@ -1,6 +1,8 @@
+import { workflowConnectionOffsets } from "@akin2unde/flowui-core";
 import React, { useState, type ReactNode } from "react";
 import {
   Modal,
+  TextInput,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,6 +13,7 @@ import {
 } from "react-native";
 import type {
   FlowAction,
+  FlowReassignmentRequest,
   FlowIconStyle,
   FlowStage,
   WorkflowStepperProps as CoreProps,
@@ -23,6 +26,7 @@ export interface WorkflowStepperProps
     ViewProps {
   className?: string;
   width?: ViewStyle["width"] | "full";
+  onReassign?: (request: FlowReassignmentRequest) => void | Promise<void>;
   onStageClick?: (stage: FlowStage) => void;
   onActionChange?: (stage: FlowStage, action: FlowAction) => void;
   renderIcon?: (icon: string, style?: FlowIconStyle) => ReactNode;
@@ -30,6 +34,7 @@ export interface WorkflowStepperProps
 
 export const WorkflowStepper = ({
   stages,
+  showStageInfo = true,
   direction = "horizontal",
   labelPosition = "below",
   lineColor = "#b98216",
@@ -41,6 +46,7 @@ export const WorkflowStepper = ({
   actionItemStyle,
   checkmarkStyle,
   chevronStyle,
+  onReassign,
   onStageClick,
   onActionChange,
   renderIcon,
@@ -51,6 +57,33 @@ export const WorkflowStepper = ({
   const window = useWindowDimensions();
   const [anchor, setAnchor] = useState({ x: 0, y: 0 });
   const [openId, open] = useState<string>();
+  const [reassignId, setReassignId] = useState<string>();
+  const [comment, setComment] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [reassignError, setReassignError] = useState(false);
+  const target = stages.find(
+    (stage) => stage.Id === reassignId && stage.IsCurrent,
+  )?.Reassignment;
+
+  const reassign = async () => {
+    if (!target || !reassignId || !onReassign || !comment.trim() || saving)
+      return;
+    setSaving(true);
+    setReassignError(false);
+    try {
+      await onReassign({
+        ...target,
+        StageId: reassignId,
+        Comment: comment.trim(),
+      });
+      setReassignId(undefined);
+    } catch {
+      setReassignError(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const [selections, setSelections] = useState<Record<string, FlowAction>>({});
   const current = stages.find(
     (stage) => stage.Id === openId && stage.IsCurrent && !stage.IsDisabled,
@@ -98,7 +131,8 @@ export const WorkflowStepper = ({
           const canPick =
             stage.IsCurrent &&
             !stage.IsDisabled &&
-            (stage.Actions?.length ?? 0) > 1;
+            !stage.Reassignment &&
+            (stage.Actions?.length ?? 0) > 0;
           const action = stage.Actions?.find(
             (item) => item.Label === selected(stage)?.Label,
           );
@@ -124,28 +158,36 @@ export const WorkflowStepper = ({
             <View
               key={stage.Id}
               style={{
+                width: horizontal && stages.length > 1 ? 180 : undefined,
                 minWidth: horizontal ? 145 : 0,
                 flexGrow: 1,
-                alignItems: horizontal ? "center" : "flex-start",
+                alignItems:
+                  horizontal && stages.length > 1 ? "center" : "flex-start",
                 paddingBottom: 8,
               }}
             >
-              {index < stages.length - 1 && (
+              {workflowConnectionOffsets(stages, index).map((offset) => (
                 <View
+                  key={offset}
                   style={{
                     position: "absolute",
                     backgroundColor: lineColor,
                     ...(horizontal
                       ? {
                           top: labelPosition === "above" ? 36 : 17,
-                          left: "50%",
-                          width: "100%",
+                          left: `${50 + Math.min(offset, 0) * 100}%`,
+                          width: `${Math.abs(offset) * 100}%`,
                           height: 2,
                         }
-                      : { top: 17, left: 17, width: 2, height: "100%" }),
+                      : {
+                          top: offset < 0 ? `${offset * 100}%` : 17,
+                          left: 17,
+                          width: 2,
+                          height: `${Math.abs(offset) * 100}%`,
+                        }),
                   }}
                 />
-              )}
+              ))}
               {!stage.IsCurrent &&
                 horizontal &&
                 labelPosition === "above" &&
@@ -173,7 +215,9 @@ export const WorkflowStepper = ({
                     selected: stage.IsCurrent,
                   }}
                   accessibilityLabel={title}
-                  disabled={stage.IsDisabled || !onStageClick}
+                  disabled={
+                    stage.IsDisabled || !!stage.Reassignment || !onStageClick
+                  }
                   onPress={() => onStageClick?.(stage)}
                   style={{
                     flexDirection:
@@ -219,6 +263,20 @@ export const WorkflowStepper = ({
                     </>
                   )}
                 </Pressable>
+                {stage.IsCurrent && stage.Reassignment && onReassign && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Reassign ${stage.Label} to me`}
+                    onPress={() => {
+                      setReassignId(stage.Id);
+                      setComment("");
+                      setReassignError(false);
+                    }}
+                    style={{ padding: 8 }}
+                  >
+                    {icon("♙")}
+                  </Pressable>
+                )}
                 {canPick && (
                   <Pressable
                     accessibilityRole="button"
@@ -242,10 +300,83 @@ export const WorkflowStepper = ({
                   </Pressable>
                 )}
               </View>
+              {showStageInfo && stage.IsCurrent && stage.Assignee && (
+                <Text>Assigned to {stage.Assignee}</Text>
+              )}
+              {showStageInfo &&
+                stage.Activity?.map((entry, i) => (
+                  <Text key={i}>
+                    {entry.Action ?? "Acted"} by {entry.Actor} {entry.Time}
+                  </Text>
+                ))}
             </View>
           );
         })}
       </ScrollView>
+      {target && (
+        <Modal
+          transparent
+          visible
+          onRequestClose={() => {
+            if (!saving) setReassignId(undefined);
+          }}
+        >
+          <View
+            style={{
+              flex: 1,
+              justifyContent: "center",
+              padding: 24,
+              backgroundColor: "#0005",
+            }}
+          >
+            <View
+              accessibilityViewIsModal
+              style={{
+                backgroundColor: "white",
+                padding: 20,
+                borderRadius: 12,
+                gap: 12,
+              }}
+            >
+              <Text accessibilityRole="header">Reassign task</Text>
+              <Text>Assign to {target.ToActorLabel}</Text>
+              <TextInput
+                accessibilityLabel="Comment"
+                multiline
+                value={comment}
+                onChangeText={setComment}
+                editable={!saving}
+                placeholder="Comment"
+                style={{
+                  borderWidth: 1,
+                  borderColor: "#cbd5e1",
+                  padding: 8,
+                  minHeight: 72,
+                }}
+              />
+              {reassignError && (
+                <Text accessibilityRole="alert">
+                  Reassignment failed. Try again.
+                </Text>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                disabled={saving}
+                onPress={() => setReassignId(undefined)}
+              >
+                <Text>Cancel</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                disabled={saving || !comment.trim()}
+                onPress={() => void reassign()}
+              >
+                <Text>{saving ? "Reassigning…" : "Reassign"}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </Modal>
+      )}
       {current && (
         <Modal transparent visible onRequestClose={() => open(undefined)}>
           <View style={{ flex: 1 }}>
