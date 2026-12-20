@@ -527,3 +527,33 @@ body {
   gap: 0.75rem;
   margin-top: 0.75rem;
 }
+
+.docs-workflow-content-wide,
+.docs-workflow-preview-wide {
+  max-width: none;
+}
+
+.docs-workflow-preview-wide {
+  min-width: 0;
+  width: 100%;
+}
+
+.docs-workflow-example {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.docs-workflow-example section {
+  min-width: 0;
+}
+
+.docs-workflow-example h4 {
+  margin: 0 0 0.5rem;
+}
+
+.docs-workflow-reassign .fui-workflow-reassign {
+  background: var(--fui-palette-primary-50);
+  border-color: var(--fui-palette-primary-600);
+  color: var(--fui-palette-primary-700);
+}

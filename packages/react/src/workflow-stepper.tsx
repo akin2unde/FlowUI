@@ -8,9 +8,52 @@ import type {
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useDismissableLayer, useFlowProps } from "./helpers";
 import { Icon } from "./primitives";
+import { Popover } from "./advanced";
+import { Button } from "./actions";
+import { TextArea } from "./forms";
+import { Dropdown } from "./navigation";
+import type { DropdownModel } from "@akin2unde/flowui-core";
+
+type WorkflowPopoverColor = Pick<CSSProperties, "backgroundColor" | "color">;
+
+export interface WorkflowPopoverTheme {
+  stageLabel?: WorkflowPopoverColor;
+  /** @deprecated Use stageLabel to style the single context label. */
+  actionLabel?: WorkflowPopoverColor;
+  dropdown?: WorkflowPopoverColor & Pick<CSSProperties, "borderColor">;
+  comment?: WorkflowPopoverColor;
+  primaryButton?: WorkflowPopoverColor;
+  cancelButton?: WorkflowPopoverColor;
+}
+
+export interface WorkflowPassOnRequest {
+  stage: FlowStage;
+  action: FlowAction;
+  recipient?: DropdownModel["value"];
+  comment: string;
+}
 
 export interface WorkflowStepperProps extends CoreProps {
+  actionButtonStyle?: WorkflowPopoverColor &
+    Pick<CSSProperties, "fontSize" | "fontWeight">;
+  visitedActionStyle?: WorkflowPopoverColor &
+    Pick<CSSProperties, "fontSize" | "fontWeight">;
+  stageLabelMaxWidth?: number | string;
+  actionLabelMaxWidth?: number | string;
+  activityTimeZone?: string;
+  actionLayout?: "connected" | "classic";
   onReassign?: (request: FlowReassignmentRequest) => void | Promise<void>;
+  onPassOn?: (request: WorkflowPassOnRequest) => void | Promise<void>;
+  loadPassOnAssignees?: (
+    stage: FlowStage,
+    action: FlowAction,
+  ) => DropdownModel[] | Promise<DropdownModel[]>;
+  onPassOnCancel?: (stage: FlowStage, action: FlowAction) => void;
+  onReassignCancel?: (stage: FlowStage) => void;
+  workflowPopoverStyles?: WorkflowPopoverTheme & {
+    passOn?: WorkflowPopoverTheme;
+    reassign?: WorkflowPopoverTheme;
+  };
   onStageClick?: (stage: FlowStage) => void;
   onActionChange?: (stage: FlowStage, action: FlowAction) => void;
 }
@@ -29,48 +72,46 @@ export const WorkflowStepper = ({
   actionItemStyle,
   checkmarkStyle,
   chevronStyle,
+  actionButtonStyle,
+  visitedActionStyle,
+  actionLabelMaxWidth,
+  stageLabelMaxWidth,
+  activityTimeZone = "UTC",
+  actionLayout,
   onReassign,
+  onPassOn,
+  loadPassOnAssignees,
+  onPassOnCancel,
+  onReassignCancel,
+  workflowPopoverStyles,
   onStageClick,
   onActionChange,
   ...props
 }: WorkflowStepperProps) => {
+  const connected =
+    direction === "horizontal" &&
+    (actionLayout ?? (onPassOn ? "connected" : "classic")) === "connected";
   const root = useRef<HTMLOListElement>(null);
   const menuId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [menuPosition, setMenuPosition] = useState<{
     top: number;
     right: number;
   }>();
   const [openId, setOpenId] = useState<string>();
   const [reassignId, setReassignId] = useState<string>();
-  const [comment, setComment] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [reassignError, setReassignError] = useState(false);
-  useEffect(() => {
-    if (reassignId && dialog.current && !dialog.current.open)
-      dialog.current.showModal();
-  }, [reassignId]);
-  const target = stages.find(
-    (stage) => stage.Id === reassignId && stage.IsCurrent,
-  )?.Reassignment;
-
-  const reassign = async () => {
-    if (!target || !reassignId || !onReassign || !comment.trim() || saving)
-      return;
-    setSaving(true);
-    setReassignError(false);
-    try {
-      await onReassign({
-        ...target,
-        StageId: reassignId,
-        Comment: comment.trim(),
-      });
-      setReassignId(undefined);
-    } catch {
-      setReassignError(true);
-    } finally {
-      setSaving(false);
-    }
+  const [passOn, setPassOn] = useState<{
+    stageId: string;
+    action: FlowAction;
+  }>();
+  const editing = reassignId !== undefined || passOn !== undefined;
+  const personTrigger = useRef<HTMLButtonElement>(null);
+  const closeReassign = () => {
+    setReassignId(undefined);
+    personTrigger.current?.focus();
+  };
+  const closePassOn = () => {
+    setPassOn(undefined);
+    trigger.current?.focus();
   };
 
   const [selections, setSelections] = useState<Record<string, FlowAction>>({});
@@ -106,6 +147,12 @@ export const WorkflowStepper = ({
         ref={root}
         data-direction={direction}
         data-label-position={labelPosition}
+        data-action-layout={connected ? "connected" : undefined}
+        style={
+          connected
+            ? ({ "--fui-workflow-connector": lineColor } as CSSProperties)
+            : undefined
+        }
         onKeyDown={(event) => {
           if (event.key === "Escape" && openId !== undefined) {
             setOpenId(undefined);
@@ -115,16 +162,64 @@ export const WorkflowStepper = ({
       >
         {stages.map((stage, index) => {
           const actions = stage.Actions ?? [];
-          const selection = stage.SelectedAction ?? selections[stage.Id];
-          const selected = actions.find(
-            (item) => item === selection || item.Label === selection?.Label,
-          );
+          const selection = connected
+            ? (selections[stage.Id] ?? stage.SelectedAction)
+            : (stage.SelectedAction ?? selections[stage.Id]);
+          const selected =
+            actions.find(
+              (item) => item === selection || item.Label === selection?.Label,
+            ) ??
+            (connected
+              ? (actions.find((item) => !item.IsReadonly) ?? actions[0])
+              : undefined);
+          const visitedActivity =
+            connected && stage.IsCompleted && !stage.IsCurrent
+              ? stage.Activity?.filter((entry) => entry.Action).at(-1)
+              : undefined;
+          const visitedAction = visitedActivity?.Action;
+          const visitedTime =
+            showStageInfo && visitedActivity?.Time
+              ? formatWorkflowTime(visitedActivity.Time, activityTimeZone)
+              : undefined;
+          const showAction =
+            connected && stage.IsCurrent && selected !== undefined;
           const canPick =
             stage.IsCurrent &&
             !stage.IsDisabled &&
             !stage.Reassignment &&
             actions.length > 0;
           const open = canPick && openId === stage.Id;
+          const chevron = (
+            <button
+              type="button"
+              className="fui-workflow-chevron"
+              aria-label={`Actions for ${stage.Label}`}
+              aria-expanded={open}
+              aria-controls={open ? menuId : undefined}
+              onClick={(event) => {
+                if (editing) return;
+                trigger.current = event.currentTarget;
+                const box = event.currentTarget.getBoundingClientRect();
+                setMenuPosition({
+                  top: box.bottom + 4,
+                  right: Math.max(
+                    8,
+                    window.innerWidth - Math.max(box.right, 208),
+                  ),
+                });
+                setHovered(undefined);
+                setOpenId(open ? undefined : stage.Id);
+              }}
+            >
+              <Icon
+                icon="fa-solid fa-chevron-down"
+                style={{
+                  color: chevronStyle?.color,
+                  fontSize: chevronStyle?.size,
+                }}
+              />
+            </button>
+          );
           const stateStyle = stage.IsCurrent
             ? currentStyle
             : stage.IsCompleted
@@ -140,14 +235,17 @@ export const WorkflowStepper = ({
             ...(stage.IsDisabled ? disabledStyle?.textStyle : undefined),
             ...stage.TextStyle,
           };
-          const label = stage.IsCurrent
-            ? (selected?.Label ?? stage.Label)
-            : stage.Label;
-          const icon =
-            appearance.icon ??
-            (stage.IsCompleted && !stage.IsCurrent
+          const label =
+            stage.IsCurrent && !connected
+              ? (selected?.Label ?? stage.Label)
+              : stage.Label;
+          const isVisited = stage.IsCompleted && !stage.IsCurrent;
+          const icon = connected
+            ? isVisited
               ? "fa-solid fa-check"
-              : undefined);
+              : undefined
+            : (appearance.icon ??
+              (isVisited ? "fa-solid fa-check" : undefined));
           const contents = (
             <>
               {icon && (
@@ -159,9 +257,21 @@ export const WorkflowStepper = ({
                   }}
                 />
               )}
-              <span className="fui-workflow-label" style={textStyle}>
-                {label}
-              </span>
+              {connected ? (
+                <WorkflowLabel
+                  label={label}
+                  maxWidth={stageLabelMaxWidth ?? actionLabelMaxWidth ?? "5rem"}
+                  className="fui-workflow-label"
+                  style={textStyle}
+                  parentFocusable={Boolean(
+                    onStageClick && !stage.IsDisabled && !stage.Reassignment,
+                  )}
+                />
+              ) : (
+                <span className="fui-workflow-label" style={textStyle}>
+                  {label}
+                </span>
+              )}
             </>
           );
 
@@ -174,30 +284,31 @@ export const WorkflowStepper = ({
               data-disabled={stage.IsDisabled}
               aria-current={stage.IsCurrent ? "step" : undefined}
             >
-              {workflowConnectionOffsets(stages, index).map((offset) => (
-                <span
-                  key={offset}
-                  className="fui-workflow-line"
-                  style={{
-                    backgroundColor: lineColor,
-                    ...(direction === "horizontal"
-                      ? {
-                          width: `${Math.abs(offset) * 100}%`,
-                          left: `${50 + Math.min(offset, 0) * 100}%`,
-                        }
-                      : {
-                          height: `${Math.abs(offset) * 100}%`,
-                          transform:
-                            offset < 0 ? "translateY(-100%)" : undefined,
-                        }),
-                  }}
-                  aria-hidden="true"
-                />
-              ))}
+              {!connected &&
+                workflowConnectionOffsets(stages, index).map((offset) => (
+                  <span
+                    key={offset}
+                    className="fui-workflow-line"
+                    style={{
+                      backgroundColor: lineColor,
+                      ...(direction === "horizontal"
+                        ? {
+                            width: `${Math.abs(offset) * 100}%`,
+                            left: `${50 + Math.min(offset, 0) * 100}%`,
+                          }
+                        : {
+                            height: `${Math.abs(offset) * 100}%`,
+                            transform:
+                              offset < 0 ? "translateY(-100%)" : undefined,
+                          }),
+                    }}
+                    aria-hidden="true"
+                  />
+                ))}
               <div
                 className="fui-workflow-box"
                 style={
-                  stage.IsCurrent
+                  stage.IsCurrent && !connected
                     ? { backgroundColor: appearance.backgroundColor }
                     : ({
                         "--fui-workflow-marker-bg": appearance.backgroundColor,
@@ -205,24 +316,57 @@ export const WorkflowStepper = ({
                 }
               >
                 {stage.IsCurrent && stage.Reassignment && onReassign && (
-                  <button
-                    type="button"
-                    className="fui-workflow-reassign"
-                    aria-label={`Reassign ${stage.Label} to me`}
-                    onClick={() => {
-                      setReassignId(stage.Id);
-                      setComment("");
-                      setReassignError(false);
-                    }}
+                  <Popover
+                    className="fui-workflow-person-popover"
+                    open={reassignId === stage.Id}
+                    viewportWidth={400}
+                    closeOnOutsideClick={false}
+                    closeOnEscape={false}
+                    trigger={
+                      <button
+                        type="button"
+                        className="fui-workflow-reassign"
+                        aria-label={`Reassign ${stage.Label} to me`}
+                        aria-haspopup="dialog"
+                        onClick={(event) => {
+                          if (editing) return;
+                          personTrigger.current = event.currentTarget;
+                          setOpenId(undefined);
+                          setReassignId(stage.Id);
+                        }}
+                      >
+                        <Icon icon="fa-solid fa-user" />
+                      </button>
+                    }
                   >
-                    <Icon icon="fa-solid fa-user" />
-                  </button>
+                    <WorkflowPopoverForm
+                      stage={stage}
+                      title="Reassign Task"
+                      assignee={stage.Reassignment.ToActorLabel}
+                      theme={workflowPopoverStyles}
+                      override={workflowPopoverStyles?.reassign}
+                      onCancel={() => {
+                        closeReassign();
+                        onReassignCancel?.(stage);
+                      }}
+                      onSubmit={async (comment) => {
+                        if (!stage.Reassignment) return;
+                        await onReassign({
+                          ...stage.Reassignment,
+                          StageId: stage.Id,
+                          Comment: comment,
+                        });
+                        closeReassign();
+                      }}
+                    />
+                  </Popover>
                 )}
                 {onStageClick && !stage.IsDisabled && !stage.Reassignment ? (
                   <button
                     className="fui-workflow-main"
                     type="button"
                     onClick={() => {
+                      if (editing) return;
                       setOpenId(undefined);
                       onStageClick(stage);
                     }}
@@ -232,36 +376,113 @@ export const WorkflowStepper = ({
                 ) : (
                   <span className="fui-workflow-main">{contents}</span>
                 )}
-                {canPick && (
-                  <button
-                    type="button"
-                    className="fui-workflow-chevron"
-                    aria-label={`Actions for ${stage.Label}`}
-                    aria-expanded={open}
-                    aria-controls={open ? menuId : undefined}
-                    onClick={(event) => {
-                      trigger.current = event.currentTarget;
-                      const box =
-                        event.currentTarget.parentElement!.getBoundingClientRect();
-                      setMenuPosition({
-                        top: box.bottom + 4,
-                        right: Math.max(
-                          8,
-                          window.innerWidth - Math.max(box.right, 208),
-                        ),
-                      });
-                      setHovered(undefined);
-                      setOpenId(open ? undefined : stage.Id);
-                    }}
+                {visitedAction && (
+                  <>
+                    <span className="fui-workflow-join" aria-hidden="true" />
+                    <div className="fui-workflow-visited">
+                      <span
+                        className="fui-workflow-visited-badge"
+                        style={visitedActionStyle}
+                      >
+                        <WorkflowLabel
+                          label={visitedAction}
+                          maxWidth={actionLabelMaxWidth}
+                          className="fui-workflow-visited-action"
+                        />
+                      </span>
+                      {showStageInfo && visitedActivity && (
+                        <div className="fui-workflow-visited-meta">
+                          <WorkflowLabel
+                            label={visitedActivity.Actor}
+                            maxWidth="8rem"
+                          />
+                          {visitedTime && (
+                            <time dateTime={visitedActivity.Time}>
+                              {visitedTime}
+                            </time>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+                {showAction && (
+                  <span className="fui-workflow-join" aria-hidden="true" />
+                )}
+                {(showAction || (!connected && canPick)) && (
+                  <div
+                    className={
+                      connected
+                        ? "fui-workflow-action-group"
+                        : "fui-workflow-classic-action"
+                    }
+                    style={connected ? actionButtonStyle : undefined}
                   >
-                    <Icon
-                      icon="fa-solid fa-chevron-down"
-                      style={{
-                        color: chevronStyle?.color,
-                        fontSize: chevronStyle?.size,
-                      }}
-                    />
-                  </button>
+                    <Popover
+                      className="fui-workflow-action-popover"
+                      open={passOn?.stageId === stage.Id}
+                      viewportWidth={400}
+                      closeOnOutsideClick={false}
+                      closeOnEscape={false}
+                      trigger={
+                        connected && selected ? (
+                          <button
+                            type="button"
+                            className="fui-workflow-primary-action"
+                            disabled={!canPick || selected.IsReadonly}
+                            aria-haspopup={onPassOn ? "dialog" : undefined}
+                            onClick={(event) => {
+                              if (editing) return;
+                              setOpenId(undefined);
+                              trigger.current = event.currentTarget;
+                              if (onPassOn)
+                                setPassOn({
+                                  stageId: stage.Id,
+                                  action: selected,
+                                });
+                              else onActionChange?.(stage, selected);
+                            }}
+                          >
+                            <WorkflowLabel
+                              label={selected.Label}
+                              maxWidth={actionLabelMaxWidth}
+                              parentFocusable={canPick && !selected.IsReadonly}
+                            />
+                          </button>
+                        ) : (
+                          chevron
+                        )
+                      }
+                    >
+                      {passOn?.stageId === stage.Id && onPassOn && (
+                        <WorkflowPopoverForm
+                          stage={stage}
+                          title="Pass On Task"
+                          action={passOn.action}
+                          loadAssignees={loadPassOnAssignees}
+                          theme={workflowPopoverStyles}
+                          override={workflowPopoverStyles?.passOn}
+                          onCancel={() => {
+                            closePassOn();
+                            onPassOnCancel?.(stage, passOn.action);
+                          }}
+                          onSubmit={async (comment, recipient) => {
+                            await onPassOn({
+                              stage,
+                              action: passOn.action,
+                              recipient,
+                              comment,
+                            });
+                            closePassOn();
+                          }}
+                        />
+                      )}
+                    </Popover>
+                    {connected && canPick && actions.length > 1 && chevron}
+                  </div>
+                )}
+                {connected && index < stages.length - 1 && (
+                  <span className="fui-workflow-join" aria-hidden="true" />
                 )}
                 {open && (
                   <div
@@ -313,14 +534,18 @@ export const WorkflowStepper = ({
                           onMouseEnter={() => setHovered(actionIndex)}
                           onMouseLeave={() => setHovered(undefined)}
                           onClick={() => {
-                            if (stage.SelectedAction === undefined)
+                            if (connected || stage.SelectedAction === undefined)
                               setSelections((current) => ({
                                 ...current,
                                 [stage.Id]: action,
                               }));
                             setOpenId(undefined);
-                            trigger.current?.focus();
-                            onActionChange?.(stage, action);
+                            if (onPassOn) {
+                              setPassOn({ stageId: stage.Id, action });
+                            } else {
+                              trigger.current?.focus();
+                              if (!connected) onActionChange?.(stage, action);
+                            }
                           }}
                         >
                           {(action.Icon || action.IsReadonly) && (
@@ -350,63 +575,335 @@ export const WorkflowStepper = ({
                 )}
               </div>
               {showStageInfo &&
-                (stage.Assignee || !!stage.Activity?.length) && (
+                ((stage.IsCurrent && stage.Assignee) ||
+                  (!connected && !!stage.Activity?.length)) && (
                   <div className="fui-workflow-info">
                     {stage.IsCurrent && stage.Assignee && (
                       <div>Assigned to {stage.Assignee}</div>
                     )}
-                    {stage.Activity?.map((entry, i) => (
-                      <div key={i}>
-                        {entry.Action ?? "Acted"} by {entry.Actor} {entry.Time}
-                      </div>
-                    ))}
+                    {!connected &&
+                      stage.Activity?.map((entry, i) => (
+                        <div key={i}>
+                          {entry.Action ?? "Acted"} by {entry.Actor}{" "}
+                          {entry.Time}
+                        </div>
+                      ))}
                   </div>
                 )}
             </li>
           );
         })}
       </ol>
-      {target && (
-        <dialog
-          ref={dialog}
-          className="fui-workflow-reassign-dialog"
-          aria-label="Reassign task"
-          onCancel={(event) => {
-            event.preventDefault();
-            if (!saving) setReassignId(undefined);
-          }}
-        >
-          <h3>Reassign task</h3>
-          <p>
-            Assign to <strong>{target.ToActorLabel}</strong>
-          </p>
-          <label>
-            Comment{" "}
-            <textarea
-              value={comment}
-              disabled={saving}
-              onChange={(event) => setComment(event.target.value)}
-            />
-          </label>
-          {reassignError && <p role="alert">Reassignment failed. Try again.</p>}
-          <div className="fui-workflow-reassign-actions">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => setReassignId(undefined)}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={saving || !comment.trim()}
-              onClick={() => void reassign()}
-            >
-              {saving ? "Reassigning…" : "Reassign"}
-            </button>
-          </div>
-        </dialog>
-      )}
     </div>
   );
 };
+
+function formatWorkflowTime(value: string, timeZone: string) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return undefined;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone,
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("day")} ${part("month")} · ${part("hour")}:${part("minute")} ${part("dayPeriod").toUpperCase()}`;
+}
+
+function WorkflowLabel({
+  label,
+  maxWidth = "14rem",
+  className,
+  style,
+  parentFocusable = false,
+}: {
+  label: string;
+  maxWidth?: number | string;
+  className?: string;
+  style?: CSSProperties;
+  parentFocusable?: boolean;
+}) {
+  const text = useRef<HTMLSpanElement>(null);
+  const tip = useRef<HTMLSpanElement>(null);
+  const [truncated, setTruncated] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const id = useId();
+
+  useEffect(() => {
+    const element = text.current;
+    if (!element) return;
+    const measure = () =>
+      setTruncated(element.scrollWidth > element.clientWidth);
+    measure();
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? undefined
+        : new ResizeObserver(measure);
+    observer?.observe(element);
+    window.addEventListener("resize", measure);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [label, maxWidth]);
+
+  useEffect(() => {
+    const element = text.current;
+    const anchor = parentFocusable ? element?.closest("button") : element;
+    if (!anchor || !truncated) return;
+    const show = () => setVisible(true);
+    const hide = () => setVisible(false);
+    anchor.addEventListener("mouseenter", show);
+    anchor.addEventListener("mouseleave", hide);
+    anchor.addEventListener("focus", show);
+    anchor.addEventListener("blur", hide);
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hide();
+    };
+    anchor.addEventListener("keydown", dismiss);
+    return () => {
+      anchor.removeEventListener("mouseenter", show);
+      anchor.removeEventListener("mouseleave", hide);
+      anchor.removeEventListener("focus", show);
+      anchor.removeEventListener("blur", hide);
+      anchor.removeEventListener("keydown", dismiss);
+      hide();
+    };
+  }, [truncated, parentFocusable]);
+
+  useEffect(() => {
+    if (!visible || !truncated || !tip.current || !text.current) return;
+    const panel = tip.current;
+    const anchor = text.current;
+    panel.showPopover?.();
+    const place = () => {
+      const bounds = anchor.getBoundingClientRect();
+      const { width, height } = panel.getBoundingClientRect();
+      panel.style.left = `${Math.max(8, Math.min(bounds.left + (bounds.width - width) / 2, window.innerWidth - width - 8))}px`;
+      panel.style.top = `${bounds.top >= height + 8 ? bounds.top - height - 6 : bounds.bottom + 6}px`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+      if (panel.hidePopover && panel.matches(":popover-open"))
+        panel.hidePopover();
+    };
+  }, [visible, truncated, label]);
+
+  return (
+    <>
+      <span
+        ref={text}
+        className={`fui-workflow-single-line ${className ?? ""}`}
+        style={{ ...style, maxWidth }}
+        tabIndex={truncated && !parentFocusable ? 0 : undefined}
+        aria-describedby={
+          visible && truncated && !parentFocusable ? id : undefined
+        }
+      >
+        {label}
+      </span>
+      {visible && truncated && (
+        <span
+          ref={tip}
+          popover="manual"
+          id={id}
+          role="tooltip"
+          className="fui-workflow-label-tip"
+        >
+          {label}
+        </span>
+      )}
+    </>
+  );
+}
+
+function WorkflowPopoverForm({
+  stage,
+  title,
+  action,
+  assignee,
+  loadAssignees,
+  theme,
+  override,
+  onSubmit,
+  onCancel,
+}: {
+  stage: FlowStage;
+  title: string;
+  action?: FlowAction;
+  assignee?: string;
+  loadAssignees?: WorkflowStepperProps["loadPassOnAssignees"];
+  theme?: WorkflowPopoverTheme;
+  override?: WorkflowPopoverTheme;
+  onSubmit: (
+    comment: string,
+    recipient?: DropdownModel["value"],
+  ) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const [comment, setComment] = useState("");
+  const [recipient, setRecipient] = useState<DropdownModel["value"]>();
+  const [assignees, setAssignees] = useState<DropdownModel[]>([]);
+  const [loading, setLoading] = useState(Boolean(action && loadAssignees));
+  const [lookupFailed, setLookupFailed] = useState(false);
+  const [lookupAttempt, setLookupAttempt] = useState(0);
+  const [error, setError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
+  const headingId = useId();
+
+  useEffect(() => {
+    if (!action || !loadAssignees) return;
+    let active = true;
+    setLoading(true);
+    setLookupFailed(false);
+    Promise.resolve()
+      .then(() => loadAssignees(stage, action))
+      .then((items) => {
+        if (!active) return;
+        setAssignees(items);
+        setRecipient((previous) =>
+          items.some((item) => item.value === previous) ? previous : undefined,
+        );
+      })
+      .catch(() => {
+        if (active) setLookupFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [action, loadAssignees, stage, lookupAttempt]);
+
+  const canSubmit =
+    !saving &&
+    !loading &&
+    !lookupFailed &&
+    Boolean(comment.trim()) &&
+    (!assignees.length || recipient !== undefined);
+  const style = (part: keyof WorkflowPopoverTheme): CSSProperties => ({
+    ...theme?.[part],
+    ...override?.[part],
+  });
+  const dropdown = { ...theme?.dropdown, ...override?.dropdown };
+
+  return (
+    <form
+      role="dialog"
+      aria-labelledby={headingId}
+      className="fui-workflow-form"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (!canSubmit || submitting.current) return;
+        submitting.current = true;
+        setSaving(true);
+        setError(false);
+        try {
+          await onSubmit(comment.trim(), recipient);
+        } catch {
+          setError(true);
+        } finally {
+          submitting.current = false;
+          setSaving(false);
+        }
+      }}
+    >
+      <h3 id={headingId}>{title}</h3>
+      <p
+        className="fui-workflow-form-stage"
+        style={{ ...style("actionLabel"), ...style("stageLabel") }}
+      >
+        {stage.Label}
+        {action ? ` → ${action.Label}` : ""}
+      </p>
+      {action && loadAssignees && (
+        <div className="fui-workflow-form-field">
+          <span>Assign to</span>
+          <Dropdown
+            aria-label="Assign to"
+            width="full"
+            options={assignees}
+            value={recipient}
+            disabled={loading || saving || lookupFailed || !assignees.length}
+            placeholder={
+              loading
+                ? "Loading assignees…"
+                : assignees.length
+                  ? "Select an assignee"
+                  : "No assignees available"
+            }
+            onValueChange={setRecipient}
+            style={
+              {
+                "--fui-workflow-dropdown-bg": dropdown.backgroundColor,
+                "--fui-workflow-dropdown-text": dropdown.color,
+                "--fui-workflow-dropdown-border": dropdown.borderColor,
+              } as CSSProperties
+            }
+          />
+        </div>
+      )}
+      {assignee && (
+        <p>
+          Assign to <strong>{assignee}</strong>
+        </p>
+      )}
+      <label className="fui-workflow-form-field">
+        Comment (required)
+        <TextArea
+          data-fui-popover-focus=""
+          width="full"
+          rows={4}
+          required
+          value={comment}
+          style={style("comment")}
+          disabled={saving}
+          onValueChange={setComment}
+        />
+      </label>
+      {lookupFailed && (
+        <div>
+          <p role="alert">Could not load assignees.</p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setLookupAttempt((attempt) => attempt + 1)}
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+      {error && <p role="alert">Could not save. Try again.</p>}
+      <div className="fui-workflow-form-actions">
+        <Button
+          type="button"
+          variant="outline"
+          style={style("cancelButton")}
+          disabled={saving}
+          onClick={onCancel}
+        >
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          style={style("primaryButton")}
+          disabled={!canSubmit}
+          loading={saving}
+        >
+          {action ? "Pass on" : "Reassign"}
+        </Button>
+      </div>
+    </form>
+  );
+}

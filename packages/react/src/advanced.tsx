@@ -644,6 +644,8 @@ export function Timeline({
 
 export interface PopoverProps extends PropsWithChildren<CorePopoverProps> {
   trigger: ReactElement;
+  viewportWidth?: number;
+  closeOnEscape?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
@@ -653,12 +655,28 @@ export function Popover({
   open,
   placement = "bottom",
   closeOnOutsideClick = true,
+  closeOnEscape = true,
+  viewportWidth,
   onOpenChange,
   ...props
 }: PopoverProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const shown = open ?? internalOpen;
   const root = useRef<HTMLSpanElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (shown && viewportWidth !== undefined && root.current && panel.current) {
+      const stop = watchAnchoredOverlay(
+        root.current,
+        panel.current,
+        viewportWidth,
+      );
+      panel.current
+        .querySelector<HTMLElement>("[data-fui-popover-focus]")
+        ?.focus();
+      return stop;
+    }
+  }, [shown, viewportWidth]);
   const flow = useFlowProps("fui-popover", props);
   const change = useRef((next: boolean) => {});
   change.current = (next) => {
@@ -672,7 +690,7 @@ export function Popover({
         change.current(false);
     };
     const keyboard = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) {
+      if (closeOnEscape && event.key === "Escape" && !event.defaultPrevented) {
         event.preventDefault();
         change.current(false);
         root.current?.querySelector<HTMLElement>("button,[tabindex]")?.focus();
@@ -684,7 +702,7 @@ export function Popover({
       document.removeEventListener("mousedown", outside);
       document.removeEventListener("keydown", keyboard);
     };
-  }, [shown, closeOnOutsideClick]);
+  }, [shown, closeOnOutsideClick, closeOnEscape]);
   return (
     <span {...flow} ref={root} data-placement={placement}>
       {cloneElement(trigger, {
@@ -696,9 +714,25 @@ export function Popover({
           ).onClick?.(event);
           if (!event.defaultPrevented) change.current(!shown);
         },
-        "aria-expanded": shown,
+        "aria-expanded":
+          shown ||
+          Boolean(
+            (trigger.props as { "aria-expanded"?: boolean })["aria-expanded"],
+          ),
       } as Record<string, unknown>)}
-      {shown && <div className="fui-popover-content">{children}</div>}
+      {shown && (
+        <div
+          ref={panel}
+          popover={viewportWidth !== undefined ? "manual" : undefined}
+          className={
+            viewportWidth !== undefined
+              ? "fui-popover-content fui-popover-viewport"
+              : "fui-popover-content"
+          }
+        >
+          {children}
+        </div>
+      )}
     </span>
   );
 }

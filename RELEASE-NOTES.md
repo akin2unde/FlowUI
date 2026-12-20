@@ -1,3 +1,41 @@
+# FlowUI 1.0.14
+
+In the connected React WorkflowStepper, visited stages use solid circles with
+checkmarks, and the current stage uses an outline. Stage and action labels default
+to 14px regular. Set `stageTextStyle` and `stageLabelMaxWidth` to tune the stage
+labels, or customize action typography with `actionButtonStyle` and
+`visitedActionStyle`.
+Activity details sit below the visited action badge with a compact date and
+tooltip for truncated actor names. Use `activityTimeZone` to set the display
+zone (UTC by default).
+
+# FlowUI 1.0.13
+
+Selecting an action from the React WorkflowStepper menu opens Pass On Task
+immediately when `onPassOn` is supplied. Pass On Task and Reassign Task each
+show one context label. Use `workflowPopoverStyles.stageLabel` or the per-form
+override to customize its background and text colors.
+
+# FlowUI 1.0.12
+
+The React WorkflowStepper supports a connected horizontal action layout.
+Provide `onPassOn` to enable it by default or set `actionLayout="connected"`
+explicitly. Completed stages use their last recorded activity action as a
+read-only badge. The primary action opens Pass On, and a separate menu lets
+users switch actions when multiple options exist.
+
+Use `actionButtonStyle` and `visitedActionStyle` for background and text
+colors, and `actionLabelMaxWidth` to configure the single-line width limit.
+Tooltips appear on hover or keyboard focus when a label is truncated.
+
+# FlowUI 1.0.11
+
+The React WorkflowStepper offers anchored Reassign and Pass On forms. The Pass On
+form is enabled by supplying `onPassOn`, with optional `loadPassOnAssignees`
+for assignee selection. The existing action selection callback continues to
+work when `onPassOn` is omitted. Both forms stay open on outside clicks and
+expose separate cancel callbacks and shared or per-form color overrides.
+
 # FlowUI 1.0.10
 
 - Workflow steppers support a single action, target stage IDs, stage activity and assignee details, and self-reassignment. Use `showStageInfo={false}` to hide stage details.

@@ -483,8 +483,8 @@ const componentCatalog = [
   [
     "Navigation",
     "WorkflowStepper",
-    "Shows workflow stages and lets users select available actions.",
-    `<WorkflowStepper stages={stages} onStageClick={handleStageClick} onActionChange={handleActionChange} />`,
+    "Shows visited action badges and opens a Pass On popover for the selected action.",
+    `<WorkflowStepper stages={stages} actionLayout="connected" actionLabelMaxWidth="8rem" onPassOn={handlePassOn} />`,
   ],
   [
     "Navigation",

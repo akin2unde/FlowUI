@@ -13026,6 +13026,16 @@ export const componentDocs: ComponentDoc[] = [
           optional: false,
         },
         {
+          name: "viewportWidth",
+          type: "number",
+          optional: true,
+        },
+        {
+          name: "closeOnEscape",
+          type: "boolean",
+          optional: true,
+        },
+        {
           name: "onOpenChange",
           type: "(open: boolean) => void",
           optional: true,
@@ -14622,6 +14632,11 @@ export const componentDocs: ComponentDoc[] = [
     props: {
       react: [
         {
+          name: "showCopy",
+          type: "boolean",
+          optional: true,
+        },
+        {
           name: "margin",
           type: 'ResponsiveValue<SpacingValue | "auto">',
           optional: true,
@@ -15394,6 +15409,11 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "showCopy",
+          type: "boolean",
+          optional: true,
+        },
+        {
           name: "min",
           type: "string | number",
           optional: true,
@@ -15510,6 +15530,11 @@ export const componentDocs: ComponentDoc[] = [
         },
       ],
       native: [
+        {
+          name: "showCopy",
+          type: "boolean",
+          optional: true,
+        },
         {
           name: "min",
           type: "number",
@@ -16074,6 +16099,11 @@ export const componentDocs: ComponentDoc[] = [
         },
       ],
       native: [
+        {
+          name: "showCopy",
+          type: "boolean",
+          optional: true,
+        },
         {
           name: "min",
           type: "number",
@@ -20808,6 +20838,11 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "showCopy",
+          type: "boolean",
+          optional: true,
+        },
+        {
           name: "ref",
           type: "Ref<HTMLTextAreaElement>",
           optional: true,
@@ -21177,6 +21212,11 @@ export const componentDocs: ComponentDoc[] = [
         {
           name: "lines",
           type: "ResponsiveValue<number>",
+          optional: true,
+        },
+        {
+          name: "showCopy",
+          type: "boolean",
           optional: true,
         },
         {
@@ -25710,6 +25750,21 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "showIcon",
+          type: "boolean",
+          optional: true,
+        },
+        {
+          name: "onIcon",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "offIcon",
+          type: "string",
+          optional: true,
+        },
+        {
           name: "checked",
           type: "boolean",
           optional: true,
@@ -26102,6 +26157,21 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "showIcon",
+          type: "boolean",
+          optional: true,
+        },
+        {
+          name: "onIcon",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "offIcon",
+          type: "string",
+          optional: true,
+        },
+        {
           name: "label",
           type: "string",
           optional: true,
@@ -26128,6 +26198,21 @@ export const componentDocs: ComponentDoc[] = [
         },
       ],
       native: [
+        {
+          name: "showIcon",
+          type: "boolean",
+          optional: true,
+        },
+        {
+          name: "onIcon",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "offIcon",
+          type: "string",
+          optional: true,
+        },
         {
           name: "value",
           type: "boolean",
@@ -35264,10 +35349,10 @@ export const componentDocs: ComponentDoc[] = [
     group: "Navigation",
     name: "WorkflowStepper",
     description:
-      "Shows workflow stages and lets users select available actions.",
+      "Shows visited action badges and opens a Pass On popover for the selected action.",
     code: {
       react:
-        'import { WorkflowStepper } from "@akin2unde/flowui-react";\n\n<WorkflowStepper stages={stages} onStageClick={handleStageClick} onActionChange={handleActionChange} />',
+        'import { WorkflowStepper } from "@akin2unde/flowui-react";\n\n<WorkflowStepper stages={stages} actionLayout="connected" actionLabelMaxWidth="8rem" onPassOn={handlePassOn} />',
       angular:
         '<fui-workflow-stepper [stages]="stages" (stageClick)="handleStageClick($event)" (actionChange)="handleActionChange($event)" />',
       native: "",
@@ -35570,6 +35655,11 @@ export const componentDocs: ComponentDoc[] = [
           optional: false,
         },
         {
+          name: "showStageInfo",
+          type: "boolean",
+          optional: true,
+        },
+        {
           name: "direction",
           type: '"horizontal" | "vertical"',
           optional: true,
@@ -35622,6 +35712,66 @@ export const componentDocs: ComponentDoc[] = [
         {
           name: "chevronStyle",
           type: "FlowIconStyle",
+          optional: true,
+        },
+        {
+          name: "actionButtonStyle",
+          type: 'WorkflowPopoverColor & Pick<CSSProperties, "fontSize" | "fontWeight">',
+          optional: true,
+        },
+        {
+          name: "visitedActionStyle",
+          type: 'WorkflowPopoverColor & Pick<CSSProperties, "fontSize" | "fontWeight">',
+          optional: true,
+        },
+        {
+          name: "stageLabelMaxWidth",
+          type: "number | string",
+          optional: true,
+        },
+        {
+          name: "actionLabelMaxWidth",
+          type: "number | string",
+          optional: true,
+        },
+        {
+          name: "activityTimeZone",
+          type: "string",
+          optional: true,
+        },
+        {
+          name: "actionLayout",
+          type: '"connected" | "classic"',
+          optional: true,
+        },
+        {
+          name: "onReassign",
+          type: "(request: FlowReassignmentRequest) => void | Promise<void>",
+          optional: true,
+        },
+        {
+          name: "onPassOn",
+          type: "(request: WorkflowPassOnRequest) => void | Promise<void>",
+          optional: true,
+        },
+        {
+          name: "loadPassOnAssignees",
+          type: "( stage: FlowStage, action: FlowAction, ) => DropdownModel[] | Promise<DropdownModel[]>",
+          optional: true,
+        },
+        {
+          name: "onPassOnCancel",
+          type: "(stage: FlowStage, action: FlowAction) => void",
+          optional: true,
+        },
+        {
+          name: "onReassignCancel",
+          type: "(stage: FlowStage) => void",
+          optional: true,
+        },
+        {
+          name: "workflowPopoverStyles",
+          type: "WorkflowPopoverTheme & { passOn?: WorkflowPopoverTheme; reassign?: WorkflowPopoverTheme; }",
           optional: true,
         },
         {
@@ -35997,6 +36147,16 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "reassignAction",
+          type: "(\n    request: FlowReassignmentRequest,\n  ) => void | Promise<void>",
+          optional: true,
+        },
+        {
+          name: "showStageInfo",
+          type: "boolean",
+          optional: true,
+        },
+        {
           name: "stages",
           type: "readonly FlowStage[]",
           optional: true,
@@ -36076,6 +36236,11 @@ export const componentDocs: ComponentDoc[] = [
         {
           name: "width",
           type: 'ViewStyle["width"] | "full"',
+          optional: true,
+        },
+        {
+          name: "onReassign",
+          type: "(request: FlowReassignmentRequest) => void | Promise<void>",
           optional: true,
         },
         {

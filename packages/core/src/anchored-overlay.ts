@@ -1,6 +1,7 @@
 export function positionAnchoredOverlay(
   anchor: HTMLElement,
   panel: HTMLElement,
+  preferredWidth?: number,
 ) {
   const {
     left,
@@ -8,7 +9,7 @@ export function positionAnchoredOverlay(
     bottom,
     width: anchorWidth,
   } = anchor.getBoundingClientRect();
-  const width = Math.min(anchorWidth, window.innerWidth - 16);
+  const width = Math.min(preferredWidth ?? anchorWidth, window.innerWidth - 16);
   panel.style.width = `${width}px`;
   const above = Math.max(0, top - 12);
   const below = Math.max(0, window.innerHeight - bottom - 12);
@@ -21,8 +22,12 @@ export function positionAnchoredOverlay(
   });
 }
 
-export function watchAnchoredOverlay(anchor: HTMLElement, panel: HTMLElement) {
-  const position = () => positionAnchoredOverlay(anchor, panel);
+export function watchAnchoredOverlay(
+  anchor: HTMLElement,
+  panel: HTMLElement,
+  preferredWidth?: number,
+) {
+  const position = () => positionAnchoredOverlay(anchor, panel, preferredWidth);
   panel.showPopover?.();
   position();
   const observer =
@@ -30,6 +35,7 @@ export function watchAnchoredOverlay(anchor: HTMLElement, panel: HTMLElement) {
       ? undefined
       : new ResizeObserver(position);
   observer?.observe(anchor);
+  if (preferredWidth !== undefined) observer?.observe(panel);
   window.addEventListener("resize", position);
   window.addEventListener("scroll", position, true);
   return () => {

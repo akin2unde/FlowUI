@@ -78,25 +78,134 @@ const tree: TreeModel[] = [
     ],
   },
 ];
-const workflow: FlowStage[] = [
-  { Id: "truck", Label: "Truck assigned", IsCompleted: true },
-  { Id: "oil", Label: "Oil checked", IsCompleted: true },
-  { Id: "safety", Label: "Safety passed", IsCompleted: true },
+const releaseActions = [
+  { Label: "Send for payment approval" },
+  { Label: "Request credit approval" },
+];
+
+const workflowHistory: FlowStage[] = [
   {
-    Id: "repair",
-    Label: "Repair",
-    IsCurrent: true,
-    Actions: [
-      { Label: "Start repair", Icon: "fa-solid fa-play" },
-      { Label: "Send for inspection", Icon: "fa-solid fa-arrow-right" },
+    Id: "created",
+    Label: "Request created",
+    IsCompleted: true,
+    Activity: [
       {
-        Label: "Request cancellation",
-        Icon: "fa-solid fa-lock",
-        IsReadonly: true,
+        Actor: "Alex Morgan",
+        Action: "Submit request",
+        Time: "2026-12-20T11:30:00Z",
+      },
+    ],
+  },
+  {
+    Id: "reviewed",
+    Label: "Request reviewed",
+    IsCompleted: true,
+    Activity: [
+      {
+        Actor: "Taylor Reed",
+        Action: "Approve request",
+        Time: "2026-12-20T11:49:00Z",
       },
     ],
   },
 ];
+
+const workflowExampleColors = {
+  labelPosition: "above" as const,
+  lineColor: "var(--fui-palette-primary-600)",
+  actionButtonStyle: {
+    backgroundColor: "var(--fui-palette-primary-600)",
+    color: "white",
+  },
+  visitedActionStyle: {
+    backgroundColor: "var(--fui-palette-primary-50)",
+    color: "var(--fui-palette-primary-700)",
+  },
+  actionItemStyle: {
+    hover: { backgroundColor: "var(--fui-palette-primary-50)" },
+    selected: { backgroundColor: "var(--fui-palette-primary-50)" },
+  },
+  workflowPopoverStyles: {
+    stageLabel: {
+      backgroundColor: "var(--fui-palette-primary-50)",
+      color: "var(--fui-palette-primary-700)",
+    },
+    dropdown: { borderColor: "var(--fui-color-border)" },
+  },
+};
+
+function WorkflowPreview() {
+  const [result, setResult] = useState("");
+  const passOn = ({ action }: { action: { Label: string } }) => {
+    setResult(`Pass On submitted in the example: ${action.Label}.`);
+  };
+
+  return (
+    <div className="docs-workflow-example">
+      <section>
+        <h4>Multiple actions</h4>
+        <p>
+          Use the chevron to select an action and open Pass On Task. Hover or
+          focus a shortened label to read it in full.
+        </p>
+        <WorkflowStepper
+          {...workflowExampleColors}
+          actionLabelMaxWidth="8rem"
+          actionLayout="connected"
+          stages={[
+            ...workflowHistory,
+            {
+              Id: "release",
+              Label: "Release Request",
+              IsCurrent: true,
+              Actions: releaseActions,
+            },
+          ]}
+          loadPassOnAssignees={() => [
+            { value: "alex", display: "Alex Morgan", other: null },
+            { value: "taylor", display: "Taylor Reed", other: null },
+          ]}
+          onPassOn={passOn}
+        />
+      </section>
+      <section>
+        <h4>Single action</h4>
+        <WorkflowStepper
+          {...workflowExampleColors}
+          stages={[
+            {
+              Id: "release",
+              Label: "Release Request",
+              IsCurrent: true,
+              Actions: [releaseActions[0]],
+            },
+          ]}
+          onPassOn={passOn}
+        />
+      </section>
+      <section>
+        <h4>Reassign</h4>
+        <WorkflowStepper
+          {...workflowExampleColors}
+          actionLayout="connected"
+          className="docs-workflow-reassign"
+          stages={[
+            {
+              Id: "release",
+              Label: "Release Request",
+              IsCurrent: true,
+              Reassignment: { ToActorId: "alex", ToActorLabel: "Alex Morgan" },
+            },
+          ]}
+          onReassign={({ ToActorLabel }) =>
+            setResult(`Reassigned in the example to ${ToActorLabel}.`)
+          }
+        />
+      </section>
+      {result && <p role="status">{result}</p>}
+    </div>
+  );
+}
 
 const frameworkNames = {
   react: "React",
@@ -221,7 +330,6 @@ function ComponentPreview({ name }: { name: string }) {
   const [checked, setChecked] = useState(true);
   const [number, setNumber] = useState(40);
   const [rating, setRating] = useState(2);
-  const [stageDetails, setStageDetails] = useState<FlowStage>();
   const [open, setOpen] = useState(false);
   const block = (label: string) => (
     <div className="docs-layout-item">{label}</div>
@@ -587,18 +695,7 @@ function ComponentPreview({ name }: { name: string }) {
       );
       break;
     case "WorkflowStepper":
-      preview = (
-        <>
-          <WorkflowStepper stages={workflow} onStageClick={setStageDetails} />
-          {stageDetails && (
-            <div role="status" className="docs-stage-details">
-              <strong>{stageDetails.Label}</strong>
-              {stageDetails.Id === "oil" && <p>Oil level · Normal</p>}
-              <Button onClick={() => setStageDetails(undefined)}>Close</Button>
-            </div>
-          )}
-        </>
-      );
+      preview = <WorkflowPreview />;
       break;
     case "Chart":
       preview = (
@@ -764,7 +861,17 @@ function ComponentPreview({ name }: { name: string }) {
     default:
       preview = <p>See the usage and property reference below.</p>;
   }
-  return <div className="docs-component-preview">{preview}</div>;
+  return (
+    <div
+      className={
+        name === "WorkflowStepper"
+          ? "docs-component-preview docs-workflow-preview-wide"
+          : "docs-component-preview"
+      }
+    >
+      {preview}
+    </div>
+  );
 }
 export function DocsApp() {
   const [location, setLocation] = useState(route);
@@ -952,7 +1059,15 @@ export function DocsApp() {
               v1.0.5 <a href="#gallery">Original gallery</a>
             </footer>
           </aside>
-          <main className="docs-content" id="docs-content" tabIndex={-1}>
+          <main
+            className={
+              selected?.name === "WorkflowStepper"
+                ? "docs-content docs-workflow-content-wide"
+                : "docs-content"
+            }
+            id="docs-content"
+            tabIndex={-1}
+          >
             <div className="docs-breadcrumb">
               {selected ? "Components" : "Getting started"}
               <span>/</span>
