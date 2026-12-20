@@ -1,3 +1,7 @@
+# FlowUI 1.0.19
+
+Connected workflow stage labels are centered over their markers by default. Long labels fit within the distance to adjacent markers and retain their overflow tooltip. Set `stageLabelAlign="start"` to keep the previous alignment.
+
 # FlowUI 1.0.18
 
 The connected React WorkflowStepper overlays the Reassign badge on the action button’s upper-right corner or on the current stage marker when no action is available.

@@ -39,6 +39,7 @@ export interface WorkflowStepperProps extends CoreProps {
   visitedActionStyle?: WorkflowPopoverColor &
     Pick<CSSProperties, "fontSize" | "fontWeight">;
   stageLabelMaxWidth?: number | string;
+  stageLabelAlign?: "start" | "center";
   actionLabelMaxWidth?: number | string;
   activityTimeZone?: string;
   actionLayout?: "connected" | "classic";
@@ -76,6 +77,7 @@ export const WorkflowStepper = ({
   visitedActionStyle,
   actionLabelMaxWidth,
   stageLabelMaxWidth,
+  stageLabelAlign = "center",
   activityTimeZone = "UTC",
   actionLayout,
   onReassign,
@@ -92,7 +94,11 @@ export const WorkflowStepper = ({
     direction === "horizontal" &&
     (actionLayout ?? (onPassOn ? "connected" : "classic")) === "connected";
   const stageLabelLimit = stageLabelMaxWidth ?? actionLabelMaxWidth ?? "12rem";
-  const connectedStageLabelWidth = `min(${typeof stageLabelLimit === "number" ? `${stageLabelLimit}px` : stageLabelLimit}, calc(100% - 0.5rem))`;
+  const centerStageLabels = connected && stageLabelAlign === "center";
+  const labelSpace = centerStageLabels
+    ? "var(--fui-workflow-label-space, 3.25rem)"
+    : "calc(100% - 0.5rem)";
+  const connectedStageLabelWidth = `min(${typeof stageLabelLimit === "number" ? `${stageLabelLimit}px` : stageLabelLimit}, ${labelSpace})`;
   const root = useRef<HTMLOListElement>(null);
   const menuId = useId();
   const [menuPosition, setMenuPosition] = useState<{
@@ -129,6 +135,74 @@ export const WorkflowStepper = ({
         popup.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")
       )?.focus();
   }, [openId]);
+  useEffect(() => {
+    const list = root.current;
+    if (!list || !centerStageLabels) return;
+    const markers = [
+      ...list.querySelectorAll<HTMLElement>(
+        ":scope > li > .fui-workflow-box > .fui-workflow-main",
+      ),
+    ];
+    const labels = markers.map((marker) =>
+      marker.querySelector<HTMLElement>(".fui-workflow-label"),
+    );
+    let active = true;
+    const fit = () => {
+      if (!active || !markers.length) return;
+      const bounds = markers.map((marker) => marker.getBoundingClientRect());
+      if (!bounds[0].width) return;
+      const centers = bounds.map(({ left, width }) => left + width / 2);
+      for (const [index, label] of labels.entries()) {
+        const before = index
+          ? Math.abs(centers[index] - centers[index - 1])
+          : Infinity;
+        const after =
+          index < centers.length - 1
+            ? Math.abs(centers[index + 1] - centers[index])
+            : Infinity;
+        const nearest = Math.min(before, after);
+        label?.style.setProperty(
+          "--fui-workflow-label-space",
+          Number.isFinite(nearest) ? `${Math.max(0, nearest - 8)}px` : "100vw",
+        );
+      }
+      const first = labels[0]?.getBoundingClientRect().width ?? 0;
+      const last = labels.at(-1)?.getBoundingClientRect().width ?? 0;
+      const start = Math.max(0, Math.ceil((first - bounds[0].width) / 2));
+      const finalBoxWidth =
+        markers.at(-1)?.parentElement?.getBoundingClientRect().width ?? 0;
+      const end = Math.max(
+        0,
+        Math.ceil((last + (bounds.at(-1)?.width ?? 0)) / 2 - finalBoxWidth),
+      );
+      list.style.setProperty("--fui-workflow-label-start", `${start}px`);
+      list.style.setProperty("--fui-workflow-label-end", `${end}px`);
+    };
+    fit();
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? undefined
+        : new ResizeObserver(fit);
+    markers.forEach((marker) => {
+      if (marker.parentElement) observer?.observe(marker.parentElement);
+    });
+    labels.forEach((label) => {
+      if (label) observer?.observe(label);
+    });
+    window.addEventListener("resize", fit);
+    void document.fonts?.ready.then(fit);
+    return () => {
+      active = false;
+      observer?.disconnect();
+      window.removeEventListener("resize", fit);
+      list.style.removeProperty("--fui-workflow-label-start");
+      list.style.removeProperty("--fui-workflow-label-end");
+      labels.forEach((label) =>
+        label?.style.removeProperty("--fui-workflow-label-space"),
+      );
+    };
+  }, [centerStageLabels, stages, connectedStageLabelWidth]);
+
   const { className, style, hidden, ...listProps } = useFlowProps(
     "fui-workflow-scroll",
     props,
@@ -149,6 +223,7 @@ export const WorkflowStepper = ({
         ref={root}
         data-direction={direction}
         data-label-position={labelPosition}
+        data-stage-label-align={centerStageLabels ? "center" : undefined}
         data-action-layout={connected ? "connected" : undefined}
         style={
           connected

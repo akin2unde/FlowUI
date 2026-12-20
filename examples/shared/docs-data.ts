@@ -35730,6 +35730,11 @@ export const componentDocs: ComponentDoc[] = [
           optional: true,
         },
         {
+          name: "stageLabelAlign",
+          type: '"start" | "center"',
+          optional: true,
+        },
+        {
           name: "actionLabelMaxWidth",
           type: "number | string",
           optional: true,

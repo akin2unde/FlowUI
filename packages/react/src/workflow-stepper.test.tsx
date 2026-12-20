@@ -268,3 +268,52 @@ it("shows full visited and active labels only when their rendered text is clippe
     scrollWidth.mockRestore();
   }
 });
+
+it("fits centered labels between markers and reserves the leading label space", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const bounds = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect");
+  bounds.mockImplementation(function (this: HTMLElement) {
+    if (this.classList.contains("fui-workflow-main")) {
+      const first = this.closest("li") === host.querySelector("li");
+      return new DOMRect(first ? 0 : 72, 0, 32, 32);
+    }
+    return new DOMRect(0, 0, 64, 20);
+  });
+  try {
+    await act(async () =>
+      root.render(
+        <WorkflowStepper
+          actionLayout="connected"
+          labelPosition="above"
+          stages={[
+            { Id: "created", Label: "Request created", IsCompleted: true },
+            {
+              Id: "review",
+              Label: "Awaiting support response",
+              IsCurrent: true,
+            },
+          ]}
+        />,
+      ),
+    );
+    const list = host.querySelector<HTMLElement>(".fui-workflow")!;
+    const labels = [
+      ...list.querySelectorAll<HTMLElement>(".fui-workflow-label"),
+    ];
+    expect(list.dataset.stageLabelAlign).toBe("center");
+    expect(list.style.getPropertyValue("--fui-workflow-label-start")).toBe(
+      "16px",
+    );
+    expect(
+      labels.map((label) =>
+        label.style.getPropertyValue("--fui-workflow-label-space"),
+      ),
+    ).toEqual(["64px", "64px"]);
+  } finally {
+    await act(async () => root.unmount());
+    bounds.mockRestore();
+    host.remove();
+  }
+});

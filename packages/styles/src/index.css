@@ -2065,6 +2065,21 @@
   font-weight: 400;
 }
 
+.fui-workflow[data-action-layout="connected"][data-stage-label-align="center"] {
+  padding-inline: var(--fui-workflow-label-start, 0px)
+    var(--fui-workflow-label-end, 0px);
+}
+
+.fui-workflow[data-stage-label-align="center"] .fui-workflow-label {
+  inset-inline-start: 1rem;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.fui-workflow[data-stage-label-align="center"]:dir(rtl) .fui-workflow-label {
+  transform: translateX(50%);
+}
+
 .fui-workflow[data-action-layout="connected"][data-label-position="above"]
   .fui-workflow-label {
   top: auto;
