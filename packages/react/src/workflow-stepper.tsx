@@ -91,6 +91,8 @@ export const WorkflowStepper = ({
   const connected =
     direction === "horizontal" &&
     (actionLayout ?? (onPassOn ? "connected" : "classic")) === "connected";
+  const stageLabelLimit = stageLabelMaxWidth ?? actionLabelMaxWidth ?? "12rem";
+  const connectedStageLabelWidth = `min(${typeof stageLabelLimit === "number" ? `${stageLabelLimit}px` : stageLabelLimit}, calc(100% - 0.5rem))`;
   const root = useRef<HTMLOListElement>(null);
   const menuId = useId();
   const [menuPosition, setMenuPosition] = useState<{
@@ -260,7 +262,7 @@ export const WorkflowStepper = ({
               {connected ? (
                 <WorkflowLabel
                   label={label}
-                  maxWidth={stageLabelMaxWidth ?? actionLabelMaxWidth ?? "5rem"}
+                  maxWidth={connectedStageLabelWidth}
                   className="fui-workflow-label"
                   style={textStyle}
                   parentFocusable={Boolean(
@@ -274,6 +276,54 @@ export const WorkflowStepper = ({
               )}
             </>
           );
+
+          const reassignmentControl =
+            stage.IsCurrent && stage.Reassignment && onReassign ? (
+              <Popover
+                className="fui-workflow-person-popover"
+                open={reassignId === stage.Id}
+                viewportWidth={400}
+                closeOnOutsideClick={false}
+                closeOnEscape={false}
+                trigger={
+                  <button
+                    type="button"
+                    className="fui-workflow-reassign"
+                    aria-label={`Reassign ${stage.Label} to me`}
+                    aria-haspopup="dialog"
+                    onClick={(event) => {
+                      if (editing) return;
+                      personTrigger.current = event.currentTarget;
+                      setOpenId(undefined);
+                      setReassignId(stage.Id);
+                    }}
+                  >
+                    <Icon icon="fa-solid fa-user" />
+                  </button>
+                }
+              >
+                <WorkflowPopoverForm
+                  stage={stage}
+                  title="Reassign Task"
+                  assignee={stage.Reassignment.ToActorLabel}
+                  theme={workflowPopoverStyles}
+                  override={workflowPopoverStyles?.reassign}
+                  onCancel={() => {
+                    closeReassign();
+                    onReassignCancel?.(stage);
+                  }}
+                  onSubmit={async (comment) => {
+                    if (!stage.Reassignment) return;
+                    await onReassign({
+                      ...stage.Reassignment,
+                      StageId: stage.Id,
+                      Comment: comment,
+                    });
+                    closeReassign();
+                  }}
+                />
+              </Popover>
+            ) : null;
 
           return (
             <li
@@ -315,52 +365,7 @@ export const WorkflowStepper = ({
                       } as CSSProperties)
                 }
               >
-                {stage.IsCurrent && stage.Reassignment && onReassign && (
-                  <Popover
-                    className="fui-workflow-person-popover"
-                    open={reassignId === stage.Id}
-                    viewportWidth={400}
-                    closeOnOutsideClick={false}
-                    closeOnEscape={false}
-                    trigger={
-                      <button
-                        type="button"
-                        className="fui-workflow-reassign"
-                        aria-label={`Reassign ${stage.Label} to me`}
-                        aria-haspopup="dialog"
-                        onClick={(event) => {
-                          if (editing) return;
-                          personTrigger.current = event.currentTarget;
-                          setOpenId(undefined);
-                          setReassignId(stage.Id);
-                        }}
-                      >
-                        <Icon icon="fa-solid fa-user" />
-                      </button>
-                    }
-                  >
-                    <WorkflowPopoverForm
-                      stage={stage}
-                      title="Reassign Task"
-                      assignee={stage.Reassignment.ToActorLabel}
-                      theme={workflowPopoverStyles}
-                      override={workflowPopoverStyles?.reassign}
-                      onCancel={() => {
-                        closeReassign();
-                        onReassignCancel?.(stage);
-                      }}
-                      onSubmit={async (comment) => {
-                        if (!stage.Reassignment) return;
-                        await onReassign({
-                          ...stage.Reassignment,
-                          StageId: stage.Id,
-                          Comment: comment,
-                        });
-                        closeReassign();
-                      }}
-                    />
-                  </Popover>
-                )}
+                {!connected && reassignmentControl}
                 {onStageClick && !stage.IsDisabled && !stage.Reassignment ? (
                   <button
                     className="fui-workflow-main"
@@ -394,10 +399,13 @@ export const WorkflowStepper = ({
                         <div className="fui-workflow-visited-meta">
                           <WorkflowLabel
                             label={visitedActivity.Actor}
-                            maxWidth="8rem"
+                            maxWidth="100%"
                           />
                           {visitedTime && (
-                            <time dateTime={visitedActivity.Time}>
+                            <time
+                              dateTime={visitedActivity.Time}
+                              title={visitedTime}
+                            >
                               {visitedTime}
                             </time>
                           )}
@@ -479,8 +487,10 @@ export const WorkflowStepper = ({
                       )}
                     </Popover>
                     {connected && canPick && actions.length > 1 && chevron}
+                    {connected && reassignmentControl}
                   </div>
                 )}
+                {connected && !showAction && reassignmentControl}
                 {connected && index < stages.length - 1 && (
                   <span className="fui-workflow-join" aria-hidden="true" />
                 )}

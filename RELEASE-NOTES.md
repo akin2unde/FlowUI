@@ -1,3 +1,19 @@
+# FlowUI 1.0.18
+
+The connected React WorkflowStepper overlays the Reassign badge on the action button’s upper-right corner or on the current stage marker when no action is available.
+
+# FlowUI 1.0.17
+
+Workflow activity details are centered below each visited action and constrained to the space between the adjacent stage markers. Long actor labels keep their overflow tooltip.
+
+# FlowUI 1.0.16
+
+Connected WorkflowStepper stage labels truncate within the distance between markers to prevent overlap. The full label remains available in a tooltip.
+
+# FlowUI 1.0.15
+
+The React WorkflowStepper example uses the blue theme, puts stage labels above the markers, and shows actor names and dates below visited actions.
+
 # FlowUI 1.0.14
 
 In the connected React WorkflowStepper, visited stages use solid circles with

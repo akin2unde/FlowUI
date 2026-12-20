@@ -140,6 +140,10 @@ it("keeps workflow forms open on outside clicks and calls the matching callbacks
       comment: "Please review.",
     });
 
+    const reassignTrigger = host.querySelector(".fui-workflow-person-popover");
+    expect(reassignTrigger?.previousElementSibling?.className).toBe(
+      "fui-workflow-main",
+    );
     await click(".fui-workflow-reassign");
     expect(host.querySelector(".fui-workflow-form h3")?.textContent).toBe(
       "Reassign Task",

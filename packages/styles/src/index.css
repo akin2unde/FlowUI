@@ -1953,6 +1953,7 @@
 }
 
 .fui-workflow[data-action-layout="connected"] {
+  --fui-workflow-join-width: 1.75rem;
   min-width: 0;
   align-items: flex-start;
   text-align: start;
@@ -1971,6 +1972,7 @@
 .fui-workflow[data-action-layout="connected"] .fui-workflow-box {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   align-self: flex-start;
   height: 2rem;
   margin-block-end: 1.55rem;
@@ -1979,8 +1981,30 @@
   color: inherit;
 }
 
-.fui-workflow[data-action-layout="connected"] .fui-workflow-main {
+.fui-workflow[data-action-layout="connected"]
+  > .fui-workflow-stage:last-child
+  > .fui-workflow-box {
+  min-inline-size: 12rem;
+}
+
+.fui-workflow[data-action-layout="connected"] .fui-workflow-action-group {
   position: relative;
+}
+
+.fui-workflow[data-action-layout="connected"]
+  .fui-workflow-box
+  > .fui-workflow-person-popover {
+  inset-inline-start: 1.35rem;
+  inset-inline-end: auto;
+}
+
+.fui-workflow[data-action-layout="connected"]
+  .fui-workflow-action-group:has(.fui-workflow-person-popover) {
+  margin-inline-end: 0.8rem;
+}
+
+.fui-workflow[data-action-layout="connected"] .fui-workflow-main {
+  position: static;
   display: grid;
   width: 2rem;
   height: 2rem;
@@ -2058,7 +2082,7 @@
 }
 
 .fui-workflow-join {
-  flex: 0 0 1.75rem;
+  flex: 0 0 var(--fui-workflow-join-width);
   height: 2px;
   background: var(--fui-workflow-connector, #6913a4);
 }
@@ -2069,19 +2093,26 @@
 
 .fui-workflow-visited-meta {
   position: absolute;
-  /* Start after the stage-label row, measured from the action's centerline. */
+  /* Span the badge and its leading connector, without adding layout width. */
   top: calc(50% + 2.65rem);
-  inset-inline-start: 0;
-  width: max-content;
-  max-width: 8rem;
+  inset-inline-start: calc(-1 * var(--fui-workflow-join-width));
+  width: calc(100% + var(--fui-workflow-join-width));
+  box-sizing: border-box;
+  padding-inline: 0.25rem;
   line-height: 1.35;
   font-size: 0.7rem;
-  text-align: start;
+  text-align: center;
   color: var(--fui-color-textMuted, #475569);
+}
+
+.fui-workflow-stage:not(:last-child) .fui-workflow-visited-meta {
+  width: calc(100% + 2 * var(--fui-workflow-join-width));
 }
 
 .fui-workflow-visited-meta time {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

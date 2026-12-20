@@ -136,6 +136,7 @@ const workflowExampleColors = {
 
 function WorkflowPreview() {
   const [result, setResult] = useState("");
+  const [reassigned, setReassigned] = useState(false);
   const passOn = ({ action }: { action: { Label: string } }) => {
     setResult(`Pass On submitted in the example: ${action.Label}.`);
   };
@@ -185,6 +186,7 @@ function WorkflowPreview() {
       </section>
       <section>
         <h4>Reassign</h4>
+        <p>Use the person icon to reassign the task and enable its action.</p>
         <WorkflowStepper
           {...workflowExampleColors}
           actionLayout="connected"
@@ -194,12 +196,17 @@ function WorkflowPreview() {
               Id: "release",
               Label: "Release Request",
               IsCurrent: true,
-              Reassignment: { ToActorId: "alex", ToActorLabel: "Alex Morgan" },
+              Actions: [releaseActions[0]],
+              Reassignment: reassigned
+                ? undefined
+                : { ToActorId: "alex", ToActorLabel: "Alex Morgan" },
             },
           ]}
-          onReassign={({ ToActorLabel }) =>
-            setResult(`Reassigned in the example to ${ToActorLabel}.`)
-          }
+          onPassOn={passOn}
+          onReassign={({ ToActorLabel }) => {
+            setReassigned(true);
+            setResult(`Reassigned in the example to ${ToActorLabel}.`);
+          }}
         />
       </section>
       {result && <p role="status">{result}</p>}
