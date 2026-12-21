@@ -136,6 +136,10 @@ const workflowExampleColors = {
 
 function WorkflowPreview() {
   const [result, setResult] = useState("");
+  const [history, setHistory] = useState<{
+    title: string;
+    body: string;
+  }>();
   const [reassigned, setReassigned] = useState(false);
   const passOn = ({ action }: { action: { Label: string } }) => {
     setResult(`Pass On submitted in the example: ${action.Label}.`);
@@ -147,7 +151,8 @@ function WorkflowPreview() {
         <h4>Multiple actions</h4>
         <p>
           Use the chevron to select an action and open Pass On Task. Hover or
-          focus a shortened label to read it in full.
+          focus a shortened label to read it in full. Select a past action to
+          see its comment or saved form.
         </p>
         <WorkflowStepper
           {...workflowExampleColors}
@@ -162,6 +167,24 @@ function WorkflowPreview() {
               Actions: releaseActions,
             },
           ]}
+          getHistoryActions={(stage, activity) => ({
+            onViewComment: () =>
+              setHistory({
+                title: `${activity.Action} · Comment`,
+                body:
+                  stage.Id === "created"
+                    ? "Please review this release request."
+                    : "The release request is approved.",
+              }),
+            onViewSavedForm:
+              stage.Id === "reviewed"
+                ? () =>
+                    setHistory({
+                      title: "Approval review · Saved form",
+                      body: "Decision: Approved",
+                    })
+                : undefined,
+          })}
           loadPassOnAssignees={() => [
             { value: "alex", display: "Alex Morgan", other: null },
             { value: "taylor", display: "Taylor Reed", other: null },
@@ -209,6 +232,14 @@ function WorkflowPreview() {
           }}
         />
       </section>
+      {history && (
+        <Dialog
+          open
+          header={history.title}
+          body={<p>{history.body}</p>}
+          onClose={() => setHistory(undefined)}
+        />
+      )}
       {result && <p role="status">{result}</p>}
     </div>
   );

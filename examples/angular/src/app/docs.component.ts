@@ -134,7 +134,12 @@ import { createTheme, themeToCSS } from "@akin2unde/flowui-core";
 export class DocsComponent extends AppComponent {
   readonly workflow: FlowStage[] = [
     { Id: "truck", Label: "Truck assigned", IsCompleted: true },
-    { Id: "oil", Label: "Oil checked", IsCompleted: true },
+    {
+      Id: "oil",
+      Label: "Oil checked",
+      IsCompleted: true,
+      Activity: [{ Action: "Submit inspection", Actor: "Alex Morgan" }],
+    },
     { Id: "safety", Label: "Safety passed", IsCompleted: true },
     {
       Id: "repair",
@@ -147,6 +152,15 @@ export class DocsComponent extends AppComponent {
       ],
     },
   ];
+  workflowHistory = "";
+  readonly workflowHistoryActions = () => ({
+    onViewComment: () => {
+      this.workflowHistory = "Comment: Oil level checked.";
+    },
+    onViewSavedForm: () => {
+      this.workflowHistory = "Saved form: Oil level — Normal.";
+    },
+  });
   stageDetails?: FlowStage;
   readonly chartTypes = [
     "column",

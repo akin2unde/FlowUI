@@ -1,6 +1,6 @@
 {
   "name": "@akin2unde/flowui-react-native-example",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "private": true,
   "main": "expo/AppEntry.js",
   "scripts": {

@@ -29,6 +29,11 @@ export interface FlowStageActivity {
   Time?: string;
 }
 
+export interface FlowHistoryActions {
+  onViewComment?: () => void;
+  onViewSavedForm?: () => void;
+}
+
 export interface FlowStageReassignment {
   FromActorId?: string;
   ToActorId: string;

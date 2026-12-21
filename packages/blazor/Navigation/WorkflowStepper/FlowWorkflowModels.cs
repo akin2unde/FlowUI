@@ -21,3 +21,5 @@ public sealed record FlowActionChange(FlowStage Stage, FlowAction Action);
 public sealed record FlowStageActivity(string Actor, string? Action = null, string? Time = null);
 public sealed record FlowStageReassignment(string ToActorId, string ToActorLabel, string? FromActorId = null);
 public sealed record FlowReassignmentRequest(string StageId, FlowStageReassignment Assignment, string Comment);
+
+public sealed record FlowHistoryActions(Func<Task>? OnViewComment = null, Func<Task>? OnViewSavedForm = null);

@@ -5,10 +5,14 @@ import {
   EventEmitter,
   HostListener,
   Input,
+  inject,
+  APP_ID,
   Output,
 } from "@angular/core";
 import type {
   FlowAction,
+  FlowHistoryActions,
+  FlowStageActivity,
   FlowReassignmentRequest,
   FlowActionItemStyle,
   FlowIconStyle,
@@ -19,6 +23,8 @@ import type {
 } from "@akin2unde/flowui-core";
 import { FlowComponentBase } from "./base";
 import { FlowIconComponent } from "./primitives";
+
+let workflowInstance = 0;
 
 @Component({
   selector: "fui-workflow-stepper",
@@ -170,9 +176,59 @@ import { FlowIconComponent } from "./primitives";
             <div *ngIf="stage.IsCurrent && stage.Assignee">
               Assigned to {{ stage.Assignee }}
             </div>
-            <div *ngFor="let entry of stage.Activity">
-              {{ entry.Action || "Acted" }} by {{ entry.Actor }}
-              {{ entry.Time }}
+            <div
+              *ngFor="let entry of stage.Activity; let activityIndex = index"
+            >
+              <ng-container
+                *ngIf="
+                  historyActions(stage, entry) as history;
+                  else plainActivity
+                "
+              >
+                <button
+                  type="button"
+                  class="fui-workflow-visited-badge fui-workflow-history-trigger"
+                  [attr.popovertarget]="
+                    historyId + '-' + stage.Id + '-' + activityIndex
+                  "
+                >
+                  {{ entry.Action }}
+                </button>
+                <div
+                  #historyPanel
+                  popover="auto"
+                  class="fui-workflow-history-panel"
+                  role="group"
+                  [attr.aria-label]="'History for ' + entry.Action"
+                  [id]="historyId + '-' + stage.Id + '-' + activityIndex"
+                >
+                  <button
+                    *ngIf="history.onViewComment"
+                    type="button"
+                    class="fui-workflow-option"
+                    (click)="
+                      historyPanel.hidePopover(); history.onViewComment?.()
+                    "
+                  >
+                    View comment
+                  </button>
+                  <button
+                    *ngIf="history.onViewSavedForm"
+                    type="button"
+                    class="fui-workflow-option"
+                    (click)="
+                      historyPanel.hidePopover(); history.onViewSavedForm?.()
+                    "
+                  >
+                    View saved form
+                  </button>
+                </div>
+                <div>{{ entry.Actor }} {{ entry.Time }}</div>
+              </ng-container>
+              <ng-template #plainActivity>
+                {{ entry.Action || "Acted" }} by {{ entry.Actor }}
+                {{ entry.Time }}
+              </ng-template>
             </div>
           </div>
         </li>
@@ -216,6 +272,20 @@ import { FlowIconComponent } from "./primitives";
   `,
 })
 export class FlowWorkflowStepperComponent extends FlowComponentBase {
+  readonly historyId = `${inject(APP_ID)}-workflow-history-${++workflowInstance}`;
+  @Input() getHistoryActions?: (
+    stage: FlowStage,
+    activity: FlowStageActivity,
+  ) => FlowHistoryActions | undefined;
+
+  historyActions(stage: FlowStage, activity: FlowStageActivity) {
+    if (!stage.IsCompleted || stage.IsCurrent || !activity.Action) return;
+    const actions = this.getHistoryActions?.(stage, activity);
+    return actions?.onViewComment || actions?.onViewSavedForm
+      ? actions
+      : undefined;
+  }
+
   @Input() reassignAction?: (
     request: FlowReassignmentRequest,
   ) => void | Promise<void>;

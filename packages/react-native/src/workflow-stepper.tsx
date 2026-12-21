@@ -13,6 +13,8 @@ import {
 } from "react-native";
 import type {
   FlowAction,
+  FlowHistoryActions,
+  FlowStageActivity,
   FlowReassignmentRequest,
   FlowIconStyle,
   FlowStage,
@@ -27,6 +29,10 @@ export interface WorkflowStepperProps
   className?: string;
   width?: ViewStyle["width"] | "full";
   onReassign?: (request: FlowReassignmentRequest) => void | Promise<void>;
+  getHistoryActions?: (
+    stage: FlowStage,
+    activity: FlowStageActivity,
+  ) => FlowHistoryActions | undefined;
   onStageClick?: (stage: FlowStage) => void;
   onActionChange?: (stage: FlowStage, action: FlowAction) => void;
   renderIcon?: (icon: string, style?: FlowIconStyle) => ReactNode;
@@ -48,6 +54,7 @@ export const WorkflowStepper = ({
   chevronStyle,
   onReassign,
   onStageClick,
+  getHistoryActions,
   onActionChange,
   renderIcon,
   width,
@@ -57,6 +64,10 @@ export const WorkflowStepper = ({
   const window = useWindowDimensions();
   const [anchor, setAnchor] = useState({ x: 0, y: 0 });
   const [openId, open] = useState<string>();
+  const [history, setHistory] = useState<{
+    activity: FlowStageActivity;
+    options: FlowHistoryActions;
+  }>();
   const [reassignId, setReassignId] = useState<string>();
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
@@ -304,11 +315,52 @@ export const WorkflowStepper = ({
                 <Text>Assigned to {stage.Assignee}</Text>
               )}
               {showStageInfo &&
-                stage.Activity?.map((entry, i) => (
-                  <Text key={i}>
-                    {entry.Action ?? "Acted"} by {entry.Actor} {entry.Time}
-                  </Text>
-                ))}
+                stage.Activity?.map((entry, i) => {
+                  const options =
+                    stage.IsCompleted && !stage.IsCurrent && entry.Action
+                      ? getHistoryActions?.(stage, entry)
+                      : undefined;
+                  if (!options?.onViewComment && !options?.onViewSavedForm) {
+                    return (
+                      <Text key={i}>
+                        {entry.Action ?? "Acted"} by {entry.Actor} {entry.Time}
+                      </Text>
+                    );
+                  }
+
+                  return (
+                    <View key={i}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityHint="Opens action history"
+                        accessibilityState={{
+                          expanded: history?.activity === entry,
+                        }}
+                        style={{
+                          alignSelf: "flex-start",
+                          paddingHorizontal: 10,
+                          paddingVertical: 4,
+                          borderRadius: 16,
+                          borderColor: lineColor,
+                          borderWidth: 1,
+                        }}
+                        onPress={({ nativeEvent }) => {
+                          setAnchor({
+                            x: nativeEvent.pageX,
+                            y: nativeEvent.pageY,
+                          });
+                          open(undefined);
+                          setHistory({ activity: entry, options });
+                        }}
+                      >
+                        <Text>{entry.Action}</Text>
+                      </Pressable>
+                      <Text>
+                        {entry.Actor} {entry.Time}
+                      </Text>
+                    </View>
+                  );
+                })}
             </View>
           );
         })}
@@ -377,12 +429,22 @@ export const WorkflowStepper = ({
           </View>
         </Modal>
       )}
-      {current && (
-        <Modal transparent visible onRequestClose={() => open(undefined)}>
+      {(current || history) && (
+        <Modal
+          transparent
+          visible
+          onRequestClose={() => {
+            open(undefined);
+            setHistory(undefined);
+          }}
+        >
           <View style={{ flex: 1 }}>
             <Pressable
               accessibilityLabel="Close actions"
-              onPress={() => open(undefined)}
+              onPress={() => {
+                open(undefined);
+                setHistory(undefined);
+              }}
               style={StyleSheet.absoluteFill}
             />
             <View
@@ -395,7 +457,7 @@ export const WorkflowStepper = ({
                   8,
                   Math.min(
                     anchor.y + 16,
-                    window.height - ((current.Actions?.length ?? 0) * 44 + 24),
+                    window.height - ((current?.Actions?.length ?? 2) * 44 + 24),
                   ),
                 ),
                 backgroundColor: actionMenuStyle?.backgroundColor ?? "white",
@@ -406,7 +468,32 @@ export const WorkflowStepper = ({
                 padding: 4,
               }}
             >
-              {current.Actions?.map((action, index) => {
+              {[
+                {
+                  label: "View comment",
+                  handler: history?.options.onViewComment,
+                },
+                {
+                  label: "View saved form",
+                  handler: history?.options.onViewSavedForm,
+                },
+              ].map(
+                ({ label, handler }) =>
+                  handler && (
+                    <Pressable
+                      key={label}
+                      accessibilityRole="button"
+                      style={{ padding: 10 }}
+                      onPress={() => {
+                        setHistory(undefined);
+                        handler();
+                      }}
+                    >
+                      <Text>{label}</Text>
+                    </Pressable>
+                  ),
+              )}
+              {current?.Actions?.map((action, index) => {
                 const active = selected(current)?.Label === action.Label;
                 const selectedStyle = active
                   ? actionItemStyle?.selected

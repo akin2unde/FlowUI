@@ -317,3 +317,83 @@ it("fits centered labels between markers and reserves the leading label space", 
     host.remove();
   }
 });
+
+it("opens history from the past action badge and dispatches the matching activity", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const first = {
+    Actor: "Alex",
+    Action: "Review",
+    Time: "2026-12-20T11:30:00Z",
+  };
+  const second = {
+    Actor: "Taylor",
+    Action: "Review",
+    Time: "2026-12-20T11:49:00Z",
+  };
+  const stages: FlowStage[] = [
+    {
+      Id: "first",
+      Label: "Initial review",
+      IsCompleted: true,
+      Activity: [first],
+    },
+    {
+      Id: "second",
+      Label: "Final review",
+      IsCompleted: true,
+      Activity: [second],
+    },
+  ];
+  const viewComment = vi.fn();
+  const viewSavedForm = vi.fn();
+
+  try {
+    await act(async () =>
+      root.render(
+        <WorkflowStepper
+          stages={stages}
+          actionLayout="connected"
+          getHistoryActions={(stage, activity) => ({
+            onViewComment: () => viewComment(stage, activity),
+            onViewSavedForm: activity === second ? viewSavedForm : undefined,
+          })}
+        />,
+      ),
+    );
+    const [firstBadge, secondBadge] = host.querySelectorAll<HTMLButtonElement>(
+      ".fui-workflow-history-trigger",
+    );
+    await act(async () => firstBadge.click());
+    expect(host.querySelector(".fui-popover-content")?.textContent).toBe(
+      "View comment",
+    );
+    await act(async () =>
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })),
+    );
+    expect(firstBadge.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(firstBadge);
+    await act(async () => secondBadge.click());
+    const [comment, savedForm] = host.querySelectorAll<HTMLButtonElement>(
+      ".fui-popover-content button",
+    );
+    await act(async () => comment.click());
+    expect(viewComment).toHaveBeenCalledWith(stages[1], second);
+    expect(secondBadge.getAttribute("aria-expanded")).toBe("false");
+    await act(async () => secondBadge.click());
+    await act(async () =>
+      [
+        ...host.querySelectorAll<HTMLButtonElement>(
+          ".fui-popover-content button",
+        ),
+      ]
+        .find((button) => button.textContent === savedForm.textContent)!
+        .click(),
+    );
+    expect(viewSavedForm).toHaveBeenCalledOnce();
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+  }
+});

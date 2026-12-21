@@ -367,8 +367,12 @@
               @case ("WorkflowStepper") {
                 <fui-workflow-stepper
                   [stages]="workflow"
+                  [getHistoryActions]="workflowHistoryActions"
                   (stageClick)="stageDetails = $event"
                 />
+                @if (workflowHistory) {
+                  <p role="status">{{ workflowHistory }}</p>
+                }
                 @if (stageDetails) {
                   <div role="status" class="docs-stage-details">
                     <strong>{{ stageDetails.Label }}</strong>

@@ -22,20 +22,32 @@
 <p role="status">Selected node: @(selectedNode ?? "none")</p>
 </DemoBlock>
 <h2>Workflow stepper</h2>
-<FlowWorkflowStepper Stages="workflow" OnStageClick="stage => openedStage = stage" />
+<FlowWorkflowStepper Stages="workflow" GetHistoryActions="GetHistoryActions" OnStageClick="stage => openedStage = stage" />
 @if (openedStage is not null)
 {
     <p role="status">@openedStage.Label</p>
 }
+@if (historyDetails is not null) { <p role="status">@historyDetails</p> }
 <h2>Sales and target</h2>
 <FlowChart Type="combo" Labels="chartLabels" Series="chartSeries" />
 </FlowVC>
 
 @code {
     private FlowStage? openedStage;
+    private string? historyDetails;
+
+    private FlowHistoryActions GetHistoryActions(FlowStage stage, FlowStageActivity activity) =>
+        new(() => ShowHistory("Comment: Oil level checked."), () => ShowHistory("Saved form: Oil level — Normal."));
+
+    private Task ShowHistory(string details)
+    {
+        historyDetails = details;
+        return Task.CompletedTask;
+    }
+
     private readonly FlowStage[] workflow = [
         new("truck", "Truck assigned", IsCompleted: true),
-        new("oil", "Oil checked", IsCompleted: true),
+        new("oil", "Oil checked", IsCompleted: true, Activity: [new("Alex Morgan", "Submit inspection")]),
         new("safety", "Safety passed", IsCompleted: true),
         new("repair", "Repair", IsCurrent: true, Actions: [
             new("Start repair"), new("Send for inspection"), new("Request cancellation", IsReadonly: true)

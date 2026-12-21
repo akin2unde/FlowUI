@@ -1,8 +1,10 @@
 import { workflowConnectionOffsets } from "@akin2unde/flowui-core";
 import type {
   FlowAction,
+  FlowHistoryActions,
   FlowReassignmentRequest,
   FlowStage,
+  FlowStageActivity,
   WorkflowStepperProps as CoreProps,
 } from "@akin2unde/flowui-core";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
@@ -33,7 +35,13 @@ export interface WorkflowPassOnRequest {
   comment: string;
 }
 
+export type WorkflowHistoryActions = FlowHistoryActions;
+
 export interface WorkflowStepperProps extends CoreProps {
+  getHistoryActions?: (
+    stage: FlowStage,
+    activity: FlowStageActivity,
+  ) => WorkflowHistoryActions | undefined;
   actionButtonStyle?: WorkflowPopoverColor &
     Pick<CSSProperties, "fontSize" | "fontWeight">;
   visitedActionStyle?: WorkflowPopoverColor &
@@ -88,6 +96,7 @@ export const WorkflowStepper = ({
   workflowPopoverStyles,
   onStageClick,
   onActionChange,
+  getHistoryActions,
   ...props
 }: WorkflowStepperProps) => {
   const connected =
@@ -106,6 +115,7 @@ export const WorkflowStepper = ({
     right: number;
   }>();
   const [openId, setOpenId] = useState<string>();
+  const [historyId, setHistoryId] = useState<string>();
   const [reassignId, setReassignId] = useState<string>();
   const [passOn, setPassOn] = useState<{
     stageId: string;
@@ -254,6 +264,9 @@ export const WorkflowStepper = ({
               ? stage.Activity?.filter((entry) => entry.Action).at(-1)
               : undefined;
           const visitedAction = visitedActivity?.Action;
+          const historyActions = visitedActivity
+            ? getHistoryActions?.(stage, visitedActivity)
+            : undefined;
           const visitedTime =
             showStageInfo && visitedActivity?.Time
               ? formatWorkflowTime(visitedActivity.Time, activityTimeZone)
@@ -460,16 +473,26 @@ export const WorkflowStepper = ({
                   <>
                     <span className="fui-workflow-join" aria-hidden="true" />
                     <div className="fui-workflow-visited">
-                      <span
-                        className="fui-workflow-visited-badge"
+                      <WorkflowVisitedBadge
+                        label={visitedAction}
+                        maxWidth={actionLabelMaxWidth}
                         style={visitedActionStyle}
-                      >
-                        <WorkflowLabel
-                          label={visitedAction}
-                          maxWidth={actionLabelMaxWidth}
-                          className="fui-workflow-visited-action"
-                        />
-                      </span>
+                        actions={historyActions}
+                        open={
+                          historyId === stage.Id &&
+                          !editing &&
+                          openId === undefined
+                        }
+                        onOpenChange={(next) =>
+                          setHistoryId((current) =>
+                            next
+                              ? stage.Id
+                              : current === stage.Id
+                                ? undefined
+                                : current,
+                          )
+                        }
+                      />
                       {showStageInfo && visitedActivity && (
                         <div className="fui-workflow-visited-meta">
                           <WorkflowLabel
@@ -697,6 +720,80 @@ function formatWorkflowTime(value: string, timeZone: string) {
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((item) => item.type === type)?.value ?? "";
   return `${part("day")} ${part("month")} · ${part("hour")}:${part("minute")} ${part("dayPeriod").toUpperCase()}`;
+}
+
+function WorkflowVisitedBadge({
+  label,
+  maxWidth,
+  style,
+  actions,
+  open,
+  onOpenChange,
+}: {
+  label: string;
+  maxWidth?: number | string;
+  style?: CSSProperties;
+  actions?: WorkflowHistoryActions;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const choices = [
+    { label: "View comment", run: actions?.onViewComment },
+    { label: "View saved form", run: actions?.onViewSavedForm },
+  ].filter(({ run }) => run !== undefined);
+  const badgeLabel = (
+    <WorkflowLabel
+      label={label}
+      maxWidth={maxWidth}
+      className="fui-workflow-visited-action"
+      parentFocusable={choices.length > 0}
+    />
+  );
+
+  if (!choices.length) {
+    return (
+      <span className="fui-workflow-visited-badge" style={style}>
+        {badgeLabel}
+      </span>
+    );
+  }
+
+  return (
+    <Popover
+      viewportWidth={208}
+      open={open}
+      onOpenChange={onOpenChange}
+      trigger={
+        <button
+          ref={trigger}
+          className="fui-workflow-visited-badge fui-workflow-history-trigger"
+          style={style}
+          type="button"
+        >
+          {badgeLabel}
+        </button>
+      }
+    >
+      <div role="group" aria-label={`History for ${label}`}>
+        {choices.map(({ label, run }, index) => (
+          <button
+            key={label}
+            type="button"
+            className="fui-workflow-option"
+            data-fui-popover-focus={index === 0 ? "" : undefined}
+            onClick={() => {
+              onOpenChange(false);
+              trigger.current?.focus();
+              run?.();
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </Popover>
+  );
 }
 
 function WorkflowLabel({

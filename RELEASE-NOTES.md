@@ -1,3 +1,7 @@
+# FlowUI 1.0.20
+
+The WorkflowStepper opens a popover from past action badges when comment or saved form callbacks are available. The React, Angular, React Native, and Blazor examples demonstrate both options.
+
 # FlowUI 1.0.19
 
 Connected workflow stage labels are centered over their markers by default. Long labels fit within the distance to adjacent markers and retain their overflow tooltip. Set `stageLabelAlign="start"` to keep the previous alignment.

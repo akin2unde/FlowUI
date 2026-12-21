@@ -20,6 +20,9 @@ public partial class FlowWorkflowStepper : IAsyncDisposable
     [Parameter] public FlowIconStyle? ChevronStyle { get; set; }
     [Parameter] public FlowIconStyle? CheckmarkStyle { get; set; }
     [Parameter] public EventCallback<FlowReassignmentRequest> OnReassign { get; set; }
+    [Parameter] public Func<FlowStage, FlowStageActivity, FlowHistoryActions?>? GetHistoryActions { get; set; }
+    private readonly string historyId = $"fui-workflow-history-{Guid.NewGuid():N}";
+
     private string? ReassignStageId { get; set; }
     private string Comment { get; set; } = "";
     private bool Saving { get; set; }

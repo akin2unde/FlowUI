@@ -95,6 +95,7 @@ const dateModes = [
 ];
 
 export function HomeScreen() {
+  const [workflowHistory, setWorkflowHistory] = useState("");
   const { colors, mode, setMode } = useFlowUITheme();
   const labels = useAsyncLabelStore();
   const [notice, setNotice] = useState<
@@ -161,9 +162,22 @@ export function HomeScreen() {
         <Card className="gap-4">
           <Text className="text-lg font-bold">Workflow stepper</Text>
           <WorkflowStepper
+            getHistoryActions={() => ({
+              onViewComment: () =>
+                setWorkflowHistory("Comment: Oil level checked."),
+              onViewSavedForm: () =>
+                setWorkflowHistory("Saved form: Oil level — Normal."),
+            })}
             stages={[
               { Id: "truck", Label: "Truck assigned", IsCompleted: true },
-              { Id: "oil", Label: "Oil checked", IsCompleted: true },
+              {
+                Id: "oil",
+                Label: "Oil checked",
+                IsCompleted: true,
+                Activity: [
+                  { Action: "Submit inspection", Actor: "Alex Morgan" },
+                ],
+              },
               { Id: "safety", Label: "Safety passed", IsCompleted: true },
               {
                 Id: "repair",
@@ -177,6 +191,9 @@ export function HomeScreen() {
               },
             ]}
           />
+          {workflowHistory ? (
+            <Text accessibilityLiveRegion="polite">{workflowHistory}</Text>
+          ) : null}
           <Tree
             defaultExpanded
             showCheckboxes

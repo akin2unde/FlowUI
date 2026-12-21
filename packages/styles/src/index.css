@@ -2147,6 +2147,20 @@
   color: #4b166c;
 }
 
+.fui-workflow-history-trigger {
+  cursor: pointer;
+}
+
+.fui-workflow-history-trigger:hover,
+.fui-workflow-history-trigger[aria-expanded="true"] {
+  text-decoration: underline;
+}
+
+.fui-workflow-history-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .fui-workflow-action-group {
   display: flex;
   align-items: stretch;
@@ -2187,4 +2201,21 @@
   color: white;
   font-size: 0.8rem;
   pointer-events: none;
+}
+
+.fui-workflow-history-panel {
+  inset: auto;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-inline flip-block;
+  min-inline-size: 12rem;
+  margin: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--fui-color-border, #cbd5e1);
+  border-radius: 0.5rem;
+  background: var(--fui-color-surface, white);
+  color: var(--fui-color-text, #0f172a);
+  box-shadow: 0 8px 24px #0f172a26;
 }

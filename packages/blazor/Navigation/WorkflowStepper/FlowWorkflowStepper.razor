@@ -68,9 +68,34 @@
                 {
                     <div class="fui-workflow-info">
                         @if (stage.IsCurrent && stage.Assignee is not null) { <div>Assigned to @stage.Assignee</div> }
-                        @foreach (var entry in stage.Activity ?? Array.Empty<FlowStageActivity>())
+                        @for (var i = 0; i < (stage.Activity?.Count ?? 0); i++)
                         {
-                            <div>@(entry.Action ?? "Acted") by @entry.Actor @entry.Time</div>
+                            var entry = stage.Activity![i];
+                            var history = stage.IsCompleted && !stage.IsCurrent && !string.IsNullOrWhiteSpace(entry.Action)
+                                ? GetHistoryActions?.Invoke(stage, entry)
+                                : null;
+                            if (history is { } actions && (actions.OnViewComment is not null || actions.OnViewSavedForm is not null))
+                            {
+                                var panelId = $"{historyId}-{stage.Id}-{i}";
+                                <div>
+                                    <button type="button" class="fui-workflow-visited-badge fui-workflow-history-trigger" popovertarget="@panelId">@entry.Action</button>
+                                    <div id="@panelId" popover="auto" class="fui-workflow-history-panel" role="group" aria-label="@($"History for {entry.Action}")">
+                                        @if (actions.OnViewComment is { } viewComment)
+                                        {
+                                            <button type="button" class="fui-workflow-option" popovertarget="@panelId" popovertargetaction="hide" @onclick="viewComment">View comment</button>
+                                        }
+                                        @if (actions.OnViewSavedForm is { } viewForm)
+                                        {
+                                            <button type="button" class="fui-workflow-option" popovertarget="@panelId" popovertargetaction="hide" @onclick="viewForm">View saved form</button>
+                                        }
+                                    </div>
+                                    <div>@entry.Actor @entry.Time</div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div>@(entry.Action ?? "Acted") by @entry.Actor @entry.Time</div>
+                            }
                         }
                     </div>
                 }
